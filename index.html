@@ -41,6 +41,9 @@
 <style>
   /* Fonts are loaded by the <link> in <head>: Poppins (headings, scores), Inter (text), Noto Sans Thai (Thai). */
   html,body{height:100%;}
+  /* Stage / view-only screens: everything is sized in rem, so growing the root size with the screen keeps
+     the layout readable from the back of the room on a 1080p or 4K projector (16px up to ~1400px wide). */
+  html:has(.stage-shell){font-size:clamp(16px, 1.15vw, 40px);}
   /* Prevents double-tap-to-zoom and the resulting gesture-recognition lag on
      mobile browsers — paired with 'touchstart' buzzer handling below, this is
      what actually removes the ~300ms tap delay on a phone. */
@@ -226,6 +229,11 @@
 
   /* ---- Poster theme: crest and the strip of geometric shapes ---- */
   .crest{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 18px;}
+  .launch-head .crest{width:96px;height:96px;margin:0;flex-shrink:0;}
+  @media (max-width:640px){ .launch-head .crest{width:56px;height:56px;} .shape-band{zoom:.72;} }
+  /* Short screens (laptop with browser bars, small phones): keep every button on screen without scrolling. */
+  @media (max-height:720px) and (max-width:640px){ button[id^="btn-"] .text-sm{display:none;} button[id^="btn-"] .w-12{width:2.5rem;height:2.5rem;} }
+  @media (max-height:720px){ .launch-head .crest{width:64px;height:64px;} .launch-head{margin-bottom:16px;} .launch-tip{display:none !important;} .shape-band{zoom:.72;} .launch-head p{display:none;} }
   .shape-band{display:flex;overflow:hidden;height:56px;flex-shrink:0;pointer-events:none;}
   .shape-band span{width:56px;height:56px;flex-shrink:0;}
 
@@ -1252,17 +1260,19 @@ function viewLauncher() {
   return `
   <div class="min-h-screen flex flex-col bg-base-950">
   ${shapeBand(0)}
-  <div class="flex-1 flex flex-col items-center justify-center px-6 py-12">
-    <div class="text-center mb-10 fade-in">
+  <div class="flex-1 flex flex-col items-center justify-center px-5 py-5 sm:py-8">
+    <div class="launch-head mb-5 sm:mb-8 flex items-center justify-center gap-3 sm:gap-6 text-left fade-in">
       <img src="brand/crest.png" alt="Samaggi Samagom University Challenge" class="crest">
-      <h1 class="font-display text-4xl sm:text-5xl leading-none">
-        <span class="block text-brand-400">SAMAGGI</span>
-        <span class="block text-ink">UNIVERSITY CHALLENGE</span>
-      </h1>
-      <p class="text-base-400 mt-4 max-w-md mx-auto text-sm">Pick a screen below to start. Run <span class="text-base-200 font-semibold">Stage View</span> on the big screen first, then connect your other devices to it.</p>
+      <div>
+        <h1 class="font-display text-2xl sm:text-5xl leading-none">
+          <span class="block text-brand-400">SAMAGGI</span>
+          <span class="block text-ink">UNIVERSITY CHALLENGE</span>
+        </h1>
+        <p class="hidden sm:block text-base-400 mt-3 max-w-md text-sm">Pick a screen below to start. Run <span class="text-base-200 font-semibold">Stage View</span> on the big screen first, then connect your other devices to it.</p>
+      </div>
     </div>
-    <div class="grid gap-4 w-full max-w-sm">
-      <button id="btn-stage" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-brand-400/60 rounded-2xl px-6 py-5 transition">
+    <div class="grid gap-3 w-full max-w-sm sm:max-w-2xl sm:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
+      <button id="btn-stage" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-brand-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
           <div>
@@ -1271,7 +1281,7 @@ function viewLauncher() {
           </div>
         </div>
       </button>
-      <button id="btn-admin" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-teamb-400/60 rounded-2xl px-6 py-5 transition">
+      <button id="btn-admin" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-teamb-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
           <div>
@@ -1280,7 +1290,7 @@ function viewLauncher() {
           </div>
         </div>
       </button>
-      <button id="btn-quizmaster" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-plum-400/60 rounded-2xl px-6 py-5 transition">
+      <button id="btn-quizmaster" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-plum-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
           <div>
@@ -1289,7 +1299,7 @@ function viewLauncher() {
           </div>
         </div>
       </button>
-      <button id="btn-player" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-bad-400/60 rounded-2xl px-6 py-5 transition">
+      <button id="btn-player" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-bad-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
           <div>
@@ -1298,7 +1308,7 @@ function viewLauncher() {
           </div>
         </div>
       </button>
-      <button id="btn-spectator" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-good-400/60 rounded-2xl px-6 py-5 transition">
+      <button id="btn-spectator" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-good-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
           <div>
@@ -1314,7 +1324,7 @@ function viewLauncher() {
       <button id="join-go" class="mt-3 w-full bg-brand-400 text-on font-bold rounded-lg py-3 btn-press">Connect</button>
       <p id="join-error" class="text-bad-400 text-xs mt-2 hidden">Enter the Room ID shown on the Stage View.</p>
     </div>
-    <p class="text-base-600 text-xs mt-10 max-w-sm text-center">Tip: if devices are on different networks, host this file on a simple local web server (e.g. <code class="text-base-400">python3 -m http.server</code>) so other devices can scan the QR codes — opening it via <code class="text-base-400">file://</code> only works on the same machine.</p>
+    <p class="launch-tip hidden sm:block text-base-600 text-xs mt-8 max-w-md text-center">Tip: if devices are on different networks, host this file on a simple local web server (e.g. <code class="text-base-400">python3 -m http.server</code>) so other devices can scan the QR codes — opening it via <code class="text-base-400">file://</code> only works on the same machine.</p>
   </div>
   ${shapeBand(9)}
   </div>`;
@@ -1389,11 +1399,11 @@ function teamCardHtml(tk, compact) {
   }).join('') || `<div class="text-base-600 text-sm italic">No players yet</div>`;
 
   return `
-  <div class="flex-1 flex flex-col ${side} gap-3 bg-card border-2 border-base-800 rounded-3xl p-6 sm:p-8 ${glow} transition-all">
+  <div class="flex-1 min-w-0 flex flex-col ${side} gap-3 bg-card border-2 border-base-800 rounded-3xl p-6 sm:p-8 ${glow} transition-all">
     <div class="uppercase text-xs tracking-[0.3em] text-base-400">${tk === 'A' ? 'Team A' : 'Team B'}</div>
-    <div class="font-display text-3xl sm:text-4xl leading-none truncate max-w-full">${escapeHtml(team.name)}</div>
+    <div class="font-display text-2xl sm:text-3xl lg:text-4xl leading-tight max-w-full line-clamp-2 [overflow-wrap:anywhere]" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
     <div class="score-slot">
-      <div class="score-box min-w-[280px] ${isBuzzTeam ? 'score-box-active' : ''}">
+      <div class="score-box min-w-[min(280px,100%)] max-w-full ${isBuzzTeam ? 'score-box-active' : ''}">
         <span id="display-score${tk}" class="odometer score-mega font-display overflow-visible ${isBuzzTeam ? 'text-brand-300' : 'text-ink'}">${team.score}</span>
       </div>
     </div>
@@ -1571,20 +1581,20 @@ function viewStage() {
     centerHtml = `
       <div class="pop-in text-center">
         <div class="font-display text-2xl sm:text-3xl text-base-300 tracking-widest mb-1">BUZZED IN</div>
-        <div class="font-display text-5xl sm:text-6xl text-brand-300">${escapeHtml(state.currentBuzz.playerName)}</div>
-        <div class="text-base-400 mt-1 text-lg">${escapeHtml(buzzTeamName)}</div>
+        <div class="font-display text-[clamp(1.75rem,3.2vw,3.75rem)] leading-tight text-brand-300 break-words">${escapeHtml(state.currentBuzz.playerName)}</div>
+        <div class="text-base-400 mt-1 text-lg [overflow-wrap:anywhere]">${escapeHtml(buzzTeamName)}</div>
       </div>`;
   } else if (state.bonus.active) {
     centerHtml = `
       <div class="pop-in text-center">
-        <div class="font-display text-3xl sm:text-4xl text-teamb-300 tracking-widest">BONUS ROUND</div>
+        <div class="font-display text-3xl lg:text-4xl leading-tight text-teamb-300 tracking-widest">BONUS ROUND</div>
         <div class="text-base-300 mt-2">${escapeHtml(state.teams[state.bonus.team].name)} · Question ${Math.min(state.bonus.count + 1, 3)} of 3</div>
         ${state.bonus.nominatedName ? `<div class="mt-3 inline-block bg-teamb-500/20 text-teamb-300 px-4 py-1.5 rounded-full text-sm speak-pulse">📢 ${escapeHtml(state.bonus.nominatedName)} is speaking</div>` : `<div class="mt-3 text-base-500 text-sm">Waiting for captain to nominate a speaker…</div>`}
       </div>`;
   } else {
     centerHtml = `
       <div class="pop-in text-center">
-        <div class="font-display text-4xl sm:text-5xl text-base-200 tracking-widest">STARTER ROUND</div>
+        <div class="font-display text-4xl lg:text-5xl leading-tight text-base-200 tracking-widest">STARTER ROUND</div>
         <div class="text-base-500 mt-2 text-sm uppercase tracking-[0.3em] soft-pulse">Buzzers open</div>
       </div>`;
   }
@@ -1595,19 +1605,19 @@ function viewStage() {
     </div>` : '';
 
   return `
-  <div class="min-h-screen flex flex-col ${bgClass} relative overflow-hidden">
+  <div class="stage-shell min-h-screen flex flex-col ${bgClass} relative overflow-hidden">
     <div class="absolute inset-0 ${overlay}"></div>
     <div class="relative flex-1 flex flex-col p-4 sm:p-8 gap-4 sm:gap-5">
-      <div class="flex items-center justify-between text-base-400 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-base-400 text-xs sm:text-sm">
         <div class="flex items-center gap-3">
           <span class="font-display tracking-[0.3em] text-base-300">${phaseLabel()}</span>
           <span class="px-2 py-0.5 rounded-full bg-brand-400/15 text-brand-300 text-[11px] uppercase tracking-wider whitespace-nowrap">${escapeHtml(state.tournamentRound)}</span>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           ${myRole === 'spectator' ? '<span class="px-2 py-0.5 rounded-full bg-good-500/15 text-good-300 text-[11px] uppercase tracking-wider">View Only</span>' : ''}
           <span>${state.connectedCount || 0} device${(state.connectedCount || 0) === 1 ? '' : 's'} connected</span>
-          <button id="compact-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10">Compact (B)</button>
-          <button id="chroma-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10">Toggle BG (C)</button>
+          <button id="compact-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10 whitespace-nowrap">Compact (B)</button>
+          <button id="chroma-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10 whitespace-nowrap">Toggle BG (C)</button>
         </div>
       </div>
 
@@ -1619,22 +1629,22 @@ function viewStage() {
 
       <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1">
         ${teamCardHtml('A')}
-        <div class="flex flex-col items-center justify-center px-2 min-w-[180px]">
+        <div class="flex flex-col items-center justify-center px-2 min-w-0 sm:w-[26%] sm:shrink-0">
           ${centerHtml}
         </div>
         ${teamCardHtml('B')}
       </div>
 
-      <div class="flex items-end justify-between gap-4">
-        <div class="flex items-center gap-4 bg-card/40 rounded-2xl px-4 py-3">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-4 bg-card/40 rounded-2xl px-4 py-3 min-w-0">
           <div>
             <div class="text-[10px] uppercase tracking-[0.3em] text-base-400">Room ID</div>
             <div class="font-display text-3xl tracking-[0.2em]">${state.roomId}</div>
           </div>
           <div class="flex flex-col gap-1">
             <button data-qr-mode="player" class="text-xs px-2 py-1 rounded ${window.qrmode === 'player' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">Player QR</button>
-            <button data-qr-mode="admin" class="text-xs px-2 py-1 rounded ${window.qrmode === 'admin' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">Admin QR</button>
-            <button data-qr-mode="host" class="text-xs px-2 py-1 rounded ${window.qrmode === 'host' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">🎙️ Quiz Master QR</button>
+            <!-- Crew QR codes (Controller, Quiz Master) are not shown on the projected screen: anyone could scan them.
+                 Crew open the main page on their own device, pick Controller or Quiz Master View and type the Room ID. -->
             <button data-qr-mode="spectator" class="text-xs px-2 py-1 rounded ${window.qrmode === 'spectator' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">🖥️ Link for Stage/Projector Displays (View Only)</button>
           </div>
         </div>
