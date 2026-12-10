@@ -41,9 +41,10 @@
 <style>
   /* Fonts are loaded by the <link> in <head>: Poppins (headings, scores), Inter (text), Noto Sans Thai (Thai). */
   html,body{height:100%;}
-  /* Stage / view-only screens: everything is sized in rem, so growing the root size with the screen keeps
-     the layout readable from the back of the room on a 1080p or 4K projector (16px up to ~1400px wide). */
-  html:has(.stage-shell){font-size:clamp(16px, 1.15vw, 40px);}
+  /* Stage / view-only screens: everything is sized in rem, so the root size follows the screen — its width and
+     its height — and the whole scoreboard, Room ID and QR fit one 16:9 projector screen (720p up to 4K). */
+  html:has(.stage-shell){font-size:clamp(11px, min(1.15vw, 1.8vh), 40px);}
+  @media (max-width:639px){ html:has(.stage-shell){font-size:16px;} } /* phones (View Only) stack and scroll as before */
   /* Prevents double-tap-to-zoom and the resulting gesture-recognition lag on
      mobile browsers — paired with 'touchstart' buzzer handling below, this is
      what actually removes the ~300ms tap delay on a phone. */
@@ -54,9 +55,10 @@
   ::-webkit-scrollbar-thumb{background:#c9c3b4;border-radius:999px;}
   ::-webkit-scrollbar-track{background:transparent;}
   .chroma-mode{background:#00ff00 !important;}
+  /* Pulses in the buzzing team's colour (--tc: navy for Team A, ochre for Team B). */
   @keyframes buzzGlow{
-    0%,100%{box-shadow:0 0 0 0 rgba(11,45,74,.35), inset 0 0 0 4px rgba(11,45,74,.95);}
-    50%{box-shadow:0 0 50px 12px rgba(11,45,74,.35), inset 0 0 0 4px rgba(11,45,74,.95);}
+    0%,100%{box-shadow:0 0 0 6px var(--tc,#0b2d4a), 0 0 0 0 color-mix(in srgb, var(--tc,#0b2d4a) 35%, transparent);}
+    50%{box-shadow:0 0 0 6px var(--tc,#0b2d4a), 0 0 50px 12px color-mix(in srgb, var(--tc,#0b2d4a) 35%, transparent);}
   }
   .buzz-glow{animation:buzzGlow 0.9s ease-in-out infinite;}
   @keyframes speakPulse{0%,100%{opacity:1;}50%{opacity:.35;}}
@@ -232,14 +234,66 @@
   .launch-head .crest{width:96px;height:96px;margin:0;flex-shrink:0;}
   @media (max-width:640px){ .launch-head .crest{width:56px;height:56px;} .shape-band{zoom:.72;} }
   /* Short screens (laptop with browser bars, small phones): keep every button on screen without scrolling. */
-  @media (max-height:720px) and (max-width:640px){ button[id^="btn-"] .text-sm{display:none;} button[id^="btn-"] .w-12{width:2.5rem;height:2.5rem;} }
-  @media (max-height:720px){ .launch-head .crest{width:64px;height:64px;} .launch-head{margin-bottom:16px;} .launch-tip{display:none !important;} .shape-band{zoom:.72;} .launch-head p{display:none;} }
+  @media (max-height:720px) and (max-width:640px){ button[id^="btn-"] .text-base-400{display:none;} button[id^="btn-"] .w-11{width:2.5rem;height:2.5rem;} }
+  @media (max-height:720px){ .launch-head .crest{width:64px;height:64px;} .launch-tip{display:none !important;} .shape-band{zoom:.72;} .launch-intro{display:none !important;} }
   .shape-band{display:flex;overflow:hidden;height:56px;flex-shrink:0;pointer-events:none;}
   .shape-band span{width:56px;height:56px;flex-shrink:0;}
 
   /* ---- qrcodejs renders an <img> (or <canvas>/<table> fallback) inside the
      container we hand it — force whatever it produces to fill our 120x120 slot. ---- */
   #qr-canvas canvas, #qr-canvas img, #qr-canvas table{width:120px !important;height:120px !important;}
+  /* ---- Poster theme (2026): shared pieces that match the approved screen designs ---- */
+  .eyebrow{font-family:'Inter','Noto Sans Thai',sans-serif;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#5b6b7a;}
+  :where(.eyebrow){font-size:.8125rem;} /* default size; a text-* class on the element overrides it */
+  :where(.lab){font-size:.75rem;}
+  .lab{font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3d4f60;}
+  .h-mixed{font-family:'Poppins','Noto Sans Thai',sans-serif;font-weight:700;letter-spacing:.01em;line-height:1.05;}
+  .ui-card{background:#fff;border:1.5px solid #d9d4c7;border-radius:16px;}
+  .ui-card-sand{background:#f1eee6;border:1.5px solid #e9e5da;border-radius:16px;}
+  .chip-navy{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:#0b2d4a;color:#fbfaf7;font-weight:700;white-space:nowrap;}
+  .chip-line{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;border:1.5px solid #d9d4c7;background:#fff;color:#0b2d4a;font-weight:700;white-space:nowrap;}
+  .chip-sand{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:#e9e5da;color:#3d4f60;font-weight:700;white-space:nowrap;}
+  .btn-sec{background:#fff;color:#0b2d4a;border:1.5px solid #d9d4c7;}
+  .btn-sec:hover{border-color:#0b2d4a;}
+  .btn-badsoft{background:#fbe9e7;color:#b42318;border:1.5px solid #f1c4be;}
+  .btn-goodsoft{background:#e3f1e9;color:#1f7a4d;border:1.5px solid #bfddcb;}
+  .ico{display:inline-block;width:1em;height:1em;flex-shrink:0;vertical-align:-0.125em;}
+  /* Team colours: A = navy, B = ochre. Cards set --tc and every accent inside follows it. */
+  .team-a{--tc:#0b2d4a;--tc-soft:#eef2f6;}
+  .team-b{--tc:#a8661e;--tc-soft:#f7ebdd;}
+  .tc-text{color:var(--tc);}
+  .team-card{background:#fff;border:2px solid #d9d4c7;border-radius:1.75rem;overflow:hidden;display:flex;flex-direction:column;min-height:0;transition:box-shadow .2s ease;}
+  .team-card .team-strip{height:.875rem;background:var(--tc);flex-shrink:0;}
+  .team-card.is-buzz{box-shadow:0 0 0 6px var(--tc),0 20px 50px rgba(11,45,74,.25);}
+  .team-card.is-bonus{box-shadow:0 0 0 4px var(--tc);}
+  .team-card .score-hot{color:var(--tc) !important;}
+  .speaking-chip{display:inline-flex;align-items:center;border-radius:999px;background:#e9e5da;color:#3d4f60;font-size:.7rem;font-weight:700;padding:.15rem .6rem;}
+  .timer-sd{color:#b42318 !important;}
+  .sd-banner{display:flex;align-items:center;justify-content:center;gap:.9rem;padding:.75rem 1rem;border-radius:1rem;background:#b42318;color:#fff;}
+  .room-card{background:#fff;border:2px solid #d9d4c7;border-radius:1.25rem;}
+  /* The Stage fills the screen exactly: the cards share whatever height is left, nothing is pushed below the fold. */
+  @media (min-width:640px){ .stage-shell{height:100vh;min-height:0 !important;} .stage-shell .stage-body{min-height:0;} .stage-shell .stage-cards{min-height:0;} }
+  .stage-band{flex:1;min-width:0;height:56px;overflow:hidden;align-self:center;}
+  /* Celebration screens: a band of poster shapes along the top and bottom. */
+  .ceremony{display:flex;flex-direction:column;}
+  .ceremony .shape-band{height:80px;}
+  .ceremony .shape-band span{width:80px;height:80px;}
+  .crest-disc{width:120px;height:120px;border-radius:50%;background:#fbfaf7;padding:8px;object-fit:contain;display:block;margin:0 auto 18px;}
+  /* Controller: on a computer the whole panel fits one screen in three columns; on a phone or tablet it stacks as before. */
+  @media (min-width:1024px){
+    .admin-shell{height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,.95fr) minmax(0,1.5fr);gap:14px;padding:16px 20px;max-width:none;}
+    .admin-col{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px;scrollbar-width:thin;}
+    .admin-col > *{flex-shrink:0;}
+  }
+  @media (min-width:1024px) and (max-height:820px){
+    .admin-shell{padding:10px 16px;gap:12px;} .admin-col{gap:8px;} .admin-shell .admin-note{display:none;}
+    .admin-shell .ui-card{padding-top:.5rem;padding-bottom:.5rem;} .admin-shell h1{font-size:1.5rem;}
+    .admin-shell .pop-in{padding-top:.75rem;padding-bottom:.75rem;}
+  }
+  /* Quiz Master on a short laptop screen: tighter spacing so every alert fits without scrolling. */
+  @media (min-width:640px) and (max-height:820px){ .qm-shell{padding-top:1rem;padding-bottom:1rem;gap:.75rem;} .qm-shell .ui-card{padding-top:.75rem;padding-bottom:.75rem;} }
+  /* Player phone: header with the team colour underneath. */
+  .player-head{background:#fff;border-bottom:6px solid var(--tc);}
 </style>
 </head>
 <body class="min-h-screen text-ink">
@@ -1232,8 +1286,8 @@ function renderInner() {
 
 /* ------------------------------ poster shapes -------------------------------- */
 // The strip of geometric shapes from the event poster. Decoration only.
-function shapeBand(start = 0, onNavy = false) {
-  const sand = '#e9e5da', navy = onNavy ? '#3b5874' : '#0b2d4a', ground = onNavy ? '#0b2d4a' : '#fbfaf7';
+function shapeBand(start = 0, onNavy = false, groundColor = null) {
+  const sand = '#e9e5da', navy = onNavy ? '#3b5874' : '#0b2d4a', ground = groundColor || (onNavy ? '#0b2d4a' : '#fbfaf7');
   const seq = [['bowl', sand], ['dome', navy], ['stripe', sand], ['q1', navy], ['disc', sand], ['star', navy], ['q3', sand], ['arch', navy], ['bowl', sand], ['stripe', navy], ['q2', sand], ['disc', navy], ['star', sand], ['q4', navy], ['dome', sand], ['stripe', sand]];
   const tile = (k, c) => {
     switch (k) {
@@ -1254,79 +1308,70 @@ function shapeBand(start = 0, onNavy = false) {
   return `<div class="shape-band" aria-hidden="true">${html}</div>`;
 }
 
+/* ------------------------------ line icons ------------------------------------ */
+// Small line icons used instead of emoji, so every device shows the same picture.
+const ICONS = {
+  crown: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.6 4L12 4.5l4.4 7 4.6-4-2 11.5H5z" fill="currentColor"/></svg>',
+  mic: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  alert: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>',
+  trophy: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg>',
+  arrow: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  play: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+  pause: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>',
+  edit: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  bin: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  picture: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>',
+  audio: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',
+  monitor: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  broadcast: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+};
+
 /* --------------------------------- launcher ---------------------------------- */
 
 function viewLauncher() {
+  const role = (id, icon, title, desc, primary) => `
+      <button id="${id}" class="btn-press w-full text-left bg-card border ${primary ? 'border-2 border-ink' : 'border-base-700'} hover:border-ink rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 transition">
+        <div class="flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl ${primary ? 'bg-ink text-on' : 'bg-base-800 text-ink'} grid place-items-center shrink-0">${icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-[17px] leading-tight">${title}</div>
+            <div class="text-base-400 text-[13.5px] leading-snug">${desc}</div>
+          </div>
+          <span class="hidden sm:inline text-ink text-lg">${ICONS.arrow}</span>
+        </div>
+      </button>`;
+  const svg = (inner) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
   return `
-  <div class="min-h-screen flex flex-col bg-base-950">
-  ${shapeBand(0)}
-  <div class="flex-1 flex flex-col items-center justify-center px-5 py-5 sm:py-8">
-    <div class="launch-head mb-5 sm:mb-8 flex items-center justify-center gap-3 sm:gap-6 text-left fade-in">
-      <img src="brand/crest.png" alt="Samaggi Samagom University Challenge" class="crest">
-      <div>
-        <h1 class="font-display text-2xl sm:text-5xl leading-none">
-          <span class="block text-brand-400">SAMAGGI</span>
-          <span class="block text-ink">UNIVERSITY CHALLENGE</span>
-        </h1>
-        <p class="hidden sm:block text-base-400 mt-3 max-w-md text-sm">Pick a screen below to start. Run <span class="text-base-200 font-semibold">Stage View</span> on the big screen first, then connect your other devices to it.</p>
+  <div class="min-h-screen lg:h-screen flex flex-col bg-base-950">
+  ${shapeBand(6)}
+  <div class="flex-1 min-h-0 w-full max-w-6xl mx-auto grid lg:grid-cols-[minmax(0,1fr)_520px] gap-6 lg:gap-16 items-center px-5 py-5 sm:px-10 lg:px-16">
+    <div class="flex flex-col gap-5 fade-in">
+      <div class="launch-head flex items-center gap-4 sm:gap-6 text-left">
+        <img src="brand/crest.png" alt="Samaggi Samagom University Challenge" class="crest">
+        <div>
+          <div class="eyebrow mb-1.5">Buzzer rounds</div>
+          <h1 class="font-display text-3xl sm:text-5xl leading-[1.02]">Samaggi<br>University Challenge</h1>
+        </div>
       </div>
+      <p class="launch-intro hidden sm:block text-base-300 text-[17px] leading-relaxed max-w-xl">Pick a screen below to start. Run <span class="font-bold text-ink">Stage View</span> on the big screen first, then connect your other devices to it.</p>
+      <div id="join-form" class="hidden w-full max-w-md ui-card p-5 fade-in">
+        <label class="lab">Room ID</label>
+        <input id="room-input" maxlength="8" placeholder="e.g. KX7QP" class="mt-1.5 w-full uppercase tracking-[0.2em] text-center text-2xl font-display bg-card border-[1.5px] border-base-700 rounded-xl px-3 py-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-ink/10" />
+        <button id="join-go" class="mt-3 w-full bg-brand-400 text-on font-bold rounded-xl py-3.5 btn-press">Connect</button>
+        <p class="text-base-400 text-[13px] mt-2">Enter the Room ID shown on the Stage View.</p>
+        <p id="join-error" class="text-bad-400 text-xs mt-1 hidden">Enter the Room ID shown on the Stage View.</p>
+      </div>
+      <p class="launch-tip hidden sm:block text-base-600 text-xs max-w-md">Tip: if devices are on different networks, host this file on a simple local web server (e.g. <code class="text-base-400">python3 -m http.server</code>) so other devices can scan the QR codes — opening it via <code class="text-base-400">file://</code> only works on the same machine.</p>
     </div>
-    <div class="grid gap-3 w-full max-w-sm sm:max-w-2xl sm:grid-cols-2 lg:max-w-5xl lg:grid-cols-3">
-      <button id="btn-stage" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-brand-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-          <div>
-            <div class="font-bold text-lg">Stage View</div>
-            <div class="text-base-400 text-sm">Scoreboard for a TV, projector, or OBS</div>
-          </div>
-        </div>
-      </button>
-      <button id="btn-admin" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-teamb-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
-          <div>
-            <div class="font-bold text-lg">Controller</div>
-            <div class="text-base-400 text-sm">Tech crew / admin panel</div>
-          </div>
-        </div>
-      </button>
-      <button id="btn-quizmaster" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-plum-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-          <div>
-            <div class="font-bold text-lg">Quiz Master View</div>
-            <div class="text-base-400 text-sm">Podium display for the host/emcee</div>
-          </div>
-        </div>
-      </button>
-      <button id="btn-player" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-bad-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-          <div>
-            <div class="font-bold text-lg">Player Buzzer</div>
-            <div class="text-base-400 text-sm">Join a team and buzz in on your phone</div>
-          </div>
-        </div>
-      </button>
-      <button id="btn-spectator" class="btn-press w-full text-left bg-base-900 border border-base-800 hover:border-good-400/60 rounded-2xl px-4 py-3 sm:px-5 sm:py-4 transition">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-xl bg-base-800 text-ink grid place-items-center shrink-0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          <div>
-            <div class="font-bold text-lg">Spectator (View Only)</div>
-            <div class="text-base-400 text-sm">Extra read-only scoreboard screen — connect as many as you like</div>
-          </div>
-        </div>
-      </button>
+    <div class="flex flex-col gap-2.5 w-full">
+      ${role('btn-stage', svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), 'Stage View', 'Scoreboard for a TV, projector, or OBS', true)}
+      ${role('btn-admin', svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'), 'Controller', 'Tech crew / admin panel')}
+      ${role('btn-quizmaster', svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), 'Quiz Master View', 'Podium display for the host/emcee')}
+      ${role('btn-player', svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'), 'Player Buzzer', 'Join a team and buzz in on your phone')}
+      ${role('btn-spectator', svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), 'Spectator (View Only)', 'Extra read-only scoreboard screen — connect as many as you like')}
     </div>
-    <div id="join-form" class="hidden mt-6 w-full max-w-sm bg-base-900 border border-base-800 rounded-2xl p-5 fade-in">
-      <label class="text-xs uppercase tracking-wider text-base-400">Room ID</label>
-      <input id="room-input" maxlength="8" placeholder="e.g. KX7QP" class="mt-1 w-full uppercase tracking-[0.3em] text-center text-xl font-display bg-base-950 border border-base-700 rounded-lg px-3 py-3 focus:outline-none focus:border-brand-400" />
-      <button id="join-go" class="mt-3 w-full bg-brand-400 text-on font-bold rounded-lg py-3 btn-press">Connect</button>
-      <p id="join-error" class="text-bad-400 text-xs mt-2 hidden">Enter the Room ID shown on the Stage View.</p>
-    </div>
-    <p class="launch-tip hidden sm:block text-base-600 text-xs mt-8 max-w-md text-center">Tip: if devices are on different networks, host this file on a simple local web server (e.g. <code class="text-base-400">python3 -m http.server</code>) so other devices can scan the QR codes — opening it via <code class="text-base-400">file://</code> only works on the same machine.</p>
   </div>
-  ${shapeBand(9)}
+  ${shapeBand(14)}
   </div>`;
 }
 
@@ -1364,8 +1409,8 @@ function teamCardHtml(tk, compact) {
   const team = state.teams[tk];
   const isBuzzTeam = state.currentBuzz && state.currentBuzz.team === tk;
   const isBonusTeam = state.bonus.active && state.bonus.team === tk;
-  const glow = isBuzzTeam ? 'buzz-glow' : (isBonusTeam ? 'ring-4 ring-teamb-400/70' : 'ring-1 ring-white/10');
   const side = tk === 'A' ? 'items-start text-left' : 'items-end text-right';
+  const teamCls = tk === 'A' ? 'team-a' : 'team-b';
 
   if (compact) {
     // Ultra-compact single-line roster: small inline chips, horizontally
@@ -1374,15 +1419,16 @@ function teamCardHtml(tk, compact) {
       const speaking = isBonusTeam && state.bonus.nominatedId === p.id;
       const connected = !!p.connPeerId;
       return `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ${speaking ? 'bg-teamb-500/30 text-teamb-200 speak-pulse' : 'bg-ink/5 text-base-300'}">
-        <span class="inline-block w-1.5 h-1.5 rounded-full ${connected ? 'bg-good-400' : 'bg-base-600'}"></span>${p.isCaptain ? '👑' : ''}${escapeHtml(p.name)}
+        <span class="inline-block w-1.5 h-1.5 rounded-full ${connected ? 'bg-good-400' : 'bg-base-600'}"></span>${p.isCaptain ? `<span class="tc-text">${ICONS.crown}</span>` : ''}${escapeHtml(p.name)}
       </span>`;
     }).join('') || `<span class="text-[10px] text-base-600 italic">No players</span>`;
 
     return `
-    <div class="flex-1 min-w-0 flex flex-col ${side} gap-0.5 px-2 sm:px-3 ${glow === 'buzz-glow' ? 'buzz-glow rounded-xl' : ''}">
-      <div class="flex items-center gap-2 ${tk === 'A' ? '' : 'flex-row-reverse'} min-w-0 w-full">
+    <div class="${teamCls} flex-1 min-w-0 flex flex-col ${side} gap-0.5 px-2 sm:px-3 ${isBuzzTeam ? 'buzz-glow rounded-xl' : ''}">
+      <div class="flex items-center gap-2.5 ${tk === 'A' ? '' : 'flex-row-reverse'} min-w-0 w-full">
+        <span class="shrink-0 w-2.5 h-9 rounded" style="background:var(--tc)"></span>
         <span class="font-display text-lg sm:text-xl leading-none truncate">${escapeHtml(team.name)}</span>
-        <span class="score-slot"><span id="display-score${tk}" class="odometer score-mega-compact font-display text-4xl sm:text-5xl leading-none ${isBuzzTeam ? 'text-brand-300' : 'text-ink'}">${team.score}</span></span>
+        <span class="score-slot"><span id="display-score${tk}" class="odometer score-mega-compact font-display text-4xl sm:text-5xl leading-none ${isBuzzTeam ? 'tc-text' : 'text-ink'}">${team.score}</span></span>
       </div>
       <div class="compact-roster w-full ${tk === 'A' ? '' : 'justify-end'}">${chips}</div>
     </div>`;
@@ -1391,23 +1437,25 @@ function teamCardHtml(tk, compact) {
   const rosterHtml = team.players.map((p) => {
     const speaking = isBonusTeam && state.bonus.nominatedId === p.id;
     const connected = !!p.connPeerId;
-    return `<div class="flex items-center gap-2 ${tk === 'A' ? '' : 'flex-row-reverse'} text-sm sm:text-base py-0.5">
+    return `<div class="flex items-center gap-2 ${tk === 'A' ? '' : 'flex-row-reverse'} text-lg sm:text-xl py-0.5">
       <span class="inline-block w-2 h-2 rounded-full ${connected ? 'bg-good-400' : 'bg-base-600'}"></span>
-      <span class="${speaking ? 'text-teamb-300 font-bold speak-pulse' : 'text-base-200'}">${p.isCaptain ? '👑 ' : ''}${escapeHtml(p.name)}</span>
-      ${speaking ? '<span class="text-[10px] uppercase tracking-wider bg-teamb-500/20 text-teamb-300 px-1.5 py-0.5 rounded">📢 speaking...</span>' : ''}
+      ${p.isCaptain ? `<span class="tc-text text-[0.9em]">${ICONS.crown}</span>` : ''}
+      <span class="${speaking ? 'tc-text font-bold speak-pulse' : 'text-ink font-medium'}">${escapeHtml(p.name)}</span>
+      ${speaking ? '<span class="speaking-chip">Speaking</span>' : ''}
     </div>`;
   }).join('') || `<div class="text-base-600 text-sm italic">No players yet</div>`;
 
   return `
-  <div class="flex-1 min-w-0 flex flex-col ${side} gap-3 bg-card border-2 border-base-800 rounded-3xl p-6 sm:p-8 ${glow} transition-all">
-    <div class="uppercase text-xs tracking-[0.3em] text-base-400">${tk === 'A' ? 'Team A' : 'Team B'}</div>
-    <div class="font-display text-2xl sm:text-3xl lg:text-4xl leading-tight max-w-full line-clamp-2 [overflow-wrap:anywhere]" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
-    <div class="score-slot">
-      <div class="score-box min-w-[min(280px,100%)] max-w-full ${isBuzzTeam ? 'score-box-active' : ''}">
-        <span id="display-score${tk}" class="odometer score-mega font-display overflow-visible ${isBuzzTeam ? 'text-brand-300' : 'text-ink'}">${team.score}</span>
+  <div class="${teamCls} team-card flex-1 min-w-0 ${isBuzzTeam ? 'is-buzz buzz-glow' : isBonusTeam ? 'is-bonus' : ''}">
+    <div class="team-strip"></div>
+    <div class="flex-1 min-h-0 flex flex-col ${side} gap-2 px-6 py-5 sm:px-8 sm:py-6">
+      <div class="eyebrow tc-text">${tk === 'A' ? 'Team A' : 'Team B'}</div>
+      <div class="font-display text-2xl sm:text-3xl lg:text-[2.375rem] leading-tight max-w-full line-clamp-2 [overflow-wrap:anywhere]" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
+      <div class="score-slot my-1">
+        <span id="display-score${tk}" class="odometer score-mega font-display overflow-visible ${isBuzzTeam ? 'score-hot' : 'text-ink'}">${team.score}</span>
       </div>
+      <div class="flex flex-col ${side} gap-0.5 min-h-0 overflow-y-auto scrollbar-thin w-full">${rosterHtml}</div>
     </div>
-    <div class="flex flex-col ${side} gap-0.5 mt-2 max-h-40 overflow-y-auto scrollbar-thin w-full">${rosterHtml}</div>
   </div>`;
 }
 
@@ -1429,6 +1477,16 @@ function viewCeremony() {
   return viewCeremonyStandard(); // Qualifications / Quarterfinals / Semifinals
 }
 
+// Score line shared by the three celebration screens.
+function ceremonyScores(winColor, loseColor, nameColor) {
+  const col = (tk) => `
+    <div class="flex flex-col items-center">
+      <div class="font-display text-6xl sm:text-7xl leading-none tabular-nums" style="color:${state.winner === tk ? winColor : loseColor};">${state.teams[tk].score}</div>
+      <div class="text-base sm:text-lg mt-1.5 normal-case" style="color:${nameColor};">${escapeHtml(state.teams[tk].name)}</div>
+    </div>`;
+  return `<div class="flex items-start justify-center gap-10 mt-2">${col('A')}<div class="font-display text-4xl leading-[1.4]" style="color:${nameColor};">–</div>${col('B')}</div>`;
+}
+
 // CASE A — Qualifications / Quarterfinals / Semifinals: a bold text banner
 // and a glowing border flash in the winning team's primary color. Deliberately
 // no trophy/medal emojis — those are reserved for the Bronze/Gold tiers below.
@@ -1436,20 +1494,17 @@ function viewCeremonyStandard() {
   const winnerTeam = state.teams[state.winner];
   const color = teamPrimaryColor(state.winner);
   return `
-  <div class="min-h-screen relative overflow-hidden bg-[#0b2d4a] flex flex-col items-center justify-center text-center px-6 glow-border-flash" style="--glow-color:${color};">
-    <div class="relative pop-in">
-      <img src="brand/crest.png" alt="" class="crest" style="background:#fbfaf7;border-radius:50%;padding:8px;">
-      <div class="font-display text-xl sm:text-2xl tracking-[0.4em] text-[#c9d3dd] mb-3">${escapeHtml(state.tournamentRound)} — MATCH COMPLETE</div>
-      <div class="font-display text-5xl sm:text-7xl leading-none mb-4" style="color:${color};">${escapeHtml(winnerTeam.name)} WINS THE MATCH!</div>
-      <div class="flex items-center justify-center gap-8 font-display text-5xl sm:text-6xl">
-        <div class="${state.winner === 'A' ? '' : 'text-[#8fa2b5]'}" style="${state.winner === 'A' ? `color:${color};` : ''}">${state.teams.A.score}</div>
-        <div class="text-[#8fa2b5] text-3xl">–</div>
-        <div class="${state.winner === 'B' ? '' : 'text-[#8fa2b5]'}" style="${state.winner === 'B' ? `color:${color};` : ''}">${state.teams.B.score}</div>
-      </div>
-      <div class="flex justify-center gap-10 text-sm text-[#c9d3dd] mt-2">
-        <div>${escapeHtml(state.teams.A.name)}</div><div>${escapeHtml(state.teams.B.name)}</div>
+  <div class="ceremony min-h-screen h-screen relative overflow-hidden bg-[#0b2d4a] text-center glow-border-flash" style="--glow-color:${color};">
+    ${shapeBand(0, true)}
+    <div class="flex-1 min-h-0 flex flex-col items-center justify-center px-6">
+      <div class="relative pop-in">
+        <img src="brand/crest.png" alt="" class="crest-disc">
+        <div class="eyebrow text-lg sm:text-xl tracking-[0.3em] mb-3" style="color:#c9d3dd;">${escapeHtml(state.tournamentRound)} — MATCH COMPLETE</div>
+        <div class="font-display text-5xl sm:text-7xl lg:text-[5.375rem] leading-[1.02] mb-4 max-w-6xl mx-auto" style="color:${color};">${escapeHtml(winnerTeam.name)} WINS THE MATCH!</div>
+        ${ceremonyScores(color, '#8fa2b5', '#c9d3dd')}
       </div>
     </div>
+    ${shapeBand(7, true)}
   </div>`;
 }
 
@@ -1466,20 +1521,18 @@ function viewCeremonyBronze() {
     return `<span class="bronze-particle" style="left:${left}%;width:${size}px;height:${size}px;animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
   }).join('');
   return `
-  <div class="min-h-screen relative overflow-hidden flex flex-col items-center justify-center text-center px-6" style="background:radial-gradient(ellipse at center, #4a3a2c 0%, #2a2620 65%, #1a1712 100%);">
+  <div class="ceremony min-h-screen h-screen relative overflow-hidden text-center" style="background:radial-gradient(ellipse at center, #3a3128 0%, #2a2620 60%, #221f1a 100%);">
     <div class="absolute inset-0 pointer-events-none overflow-hidden">${particles}</div>
-    <div class="relative pop-in">
-      <div class="font-display text-lg sm:text-2xl tracking-[0.4em] mb-3" style="color:#CD7F32;">THIRD-PLACE PLAYOFF</div>
-      <div class="font-display text-4xl sm:text-6xl md:text-7xl leading-tight mb-4 bronze-shimmer-text" style="color:#e8b27a;">3RD PLACE: ${escapeHtml(winnerTeam.name)}</div>
-      <div class="flex items-center justify-center gap-8 font-display text-5xl sm:text-6xl" style="color:#e8b27a;">
-        <div>${state.teams.A.score}</div>
-        <div class="text-3xl" style="color:#CD7F32;">–</div>
-        <div>${state.teams.B.score}</div>
-      </div>
-      <div class="flex justify-center gap-10 text-sm mt-2" style="color:#c99a68;">
-        <div>${escapeHtml(state.teams.A.name)}</div><div>${escapeHtml(state.teams.B.name)}</div>
+    ${shapeBand(4, true, '#2a2620')}
+    <div class="flex-1 min-h-0 flex flex-col items-center justify-center px-6">
+      <div class="relative pop-in">
+        <img src="brand/crest.png" alt="" class="crest-disc">
+        <div class="eyebrow text-lg sm:text-xl tracking-[0.3em] mb-3" style="color:#c9b39c;">THIRD-PLACE PLAYOFF</div>
+        <div class="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[5.375rem] leading-[1.02] mb-4 max-w-6xl mx-auto bronze-shimmer-text" style="color:#d9a273;">3RD PLACE: ${escapeHtml(winnerTeam.name)}</div>
+        ${ceremonyScores('#d9a273', '#8fa2b5', '#c9b39c')}
       </div>
     </div>
+    ${shapeBand(11, true, '#2a2620')}
   </div>`;
 }
 
@@ -1505,20 +1558,18 @@ function viewCeremonyGold() {
     return `<span class="confetti-piece" style="left:${left}%;background:#e0b544;width:${size}px;height:${size * 1.4}px;animation-delay:${delay}s;animation-duration:${dur}s;"></span>`;
   }).join('');
   return `
-  <div class="min-h-screen relative overflow-hidden flex flex-col items-center justify-center text-center px-6" style="background:radial-gradient(ellipse at center, #1d4a73 0%, #0b2d4a 65%, #071f34 100%);">
+  <div class="ceremony min-h-screen h-screen relative overflow-hidden text-center" style="background:radial-gradient(ellipse at center, #14365a 0%, #0b2d4a 65%, #082238 100%);">
     <div class="absolute inset-0 pointer-events-none overflow-hidden">${particles}${confetti}</div>
-    <div class="relative pop-in">
-      <div class="font-display text-lg sm:text-2xl tracking-[0.4em] mb-3" style="color:#e0b544;">GRAND FINALS — CHAMPIONSHIP TIER</div>
-      <div class="font-display text-4xl sm:text-6xl md:text-7xl leading-tight mb-4 gold-shimmer-text" style="color:#e0b544;">CHAMPION: ${escapeHtml(winnerTeam.name)}</div>
-      <div class="flex items-center justify-center gap-8 font-display text-5xl sm:text-6xl" style="color:#e0b544;">
-        <div>${state.teams.A.score}</div>
-        <div class="text-3xl">–</div>
-        <div>${state.teams.B.score}</div>
-      </div>
-      <div class="flex justify-center gap-10 text-sm mt-2" style="color:#e9d9ae;">
-        <div>${escapeHtml(state.teams.A.name)}</div><div>${escapeHtml(state.teams.B.name)}</div>
+    ${shapeBand(9, true)}
+    <div class="flex-1 min-h-0 flex flex-col items-center justify-center px-6">
+      <div class="relative pop-in">
+        <img src="brand/crest.png" alt="" class="crest-disc">
+        <div class="eyebrow text-lg sm:text-xl tracking-[0.3em] mb-3" style="color:#e9d9ae;">GRAND FINALS — CHAMPIONSHIP TIER</div>
+        <div class="font-display text-4xl sm:text-6xl md:text-7xl lg:text-[6rem] leading-[1.02] mb-4 max-w-6xl mx-auto gold-shimmer-text" style="color:#e0b544;">CHAMPION: ${escapeHtml(winnerTeam.name)}</div>
+        ${ceremonyScores('#e0b544', '#8fa2b5', '#e9d9ae')}
       </div>
     </div>
+    ${shapeBand(16, true)}
   </div>`;
 }
 
@@ -1528,6 +1579,7 @@ function viewStage() {
   }
   if (myRole === 'spectator' && (clientLinkStatus !== 'connected' || !state)) {
     return `<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
+      <img src="brand/crest.png" alt="" class="crest" style="width:100px;height:100px;margin:0 0 6px;">
       <p class="font-display text-3xl soft-pulse">${clientLinkStatus === 'reconnecting' ? 'Reconnecting to stage…' : 'Connecting to Room ' + myRoomId + '…'}</p>
       <p class="text-base-500 text-sm">Make sure the Stage View is running on Room <span class="text-base-300 font-semibold">${myRoomId}</span>.</p>
     </div>`;
@@ -1552,105 +1604,110 @@ function viewStage() {
   if (stageCompact) {
     let centerCompact;
     if (state.currentBuzz) {
-      centerCompact = `<span class="text-xs sm:text-sm font-display text-brand-300 truncate max-w-[16ch]">${escapeHtml(state.currentBuzz.playerName)} buzzed!</span>`;
+      centerCompact = `<span class="text-xs sm:text-sm font-display ${state.currentBuzz.team === 'B' ? 'text-teamb-400' : 'text-brand-300'} truncate max-w-[16ch]">${escapeHtml(state.currentBuzz.playerName)} buzzed!</span>`;
     } else if (state.bonus.active) {
       centerCompact = `<span class="text-xs sm:text-sm font-display text-teamb-300 truncate max-w-[16ch]">BONUS ${Math.min(state.bonus.count + 1, 3)}/3</span>`;
     } else if (state.suddenDeath) {
-      centerCompact = `<span class="text-xs sm:text-sm font-display text-bad-400 alert-flash whitespace-nowrap">🚨 SUDDEN DEATH</span>`;
+      centerCompact = `<span class="text-xs sm:text-sm font-display text-bad-400 alert-flash whitespace-nowrap inline-flex items-center gap-1">${ICONS.alert} SUDDEN DEATH</span>`;
     } else {
-      centerCompact = `<span class="text-xs sm:text-sm font-display text-base-300 tracking-widest whitespace-nowrap">STARTER ROUND</span>`;
+      centerCompact = `<span class="eyebrow text-[11px] whitespace-nowrap">STARTER ROUND</span>`;
     }
 
     return `
     <div class="compact-shell flex ${bgClass} relative w-full">
-      <div class="absolute inset-0 ${overlay}"></div>
-      <div class="relative w-full h-full flex compact-row gap-2 sm:gap-4 px-3 sm:px-5">
+      <div class="absolute inset-0 ${stageChroma ? '' : 'bg-card/95'}"></div>
+      <div class="relative w-full h-full flex compact-row gap-2 sm:gap-5 px-3 sm:px-6">
         ${teamCardHtml('A', true)}
         <div class="flex flex-col items-center justify-center gap-0.5 shrink-0 px-1 sm:px-2">
-          <div id="timer-display-compact" data-timer-display class="font-display tracking-[0.15em] text-lg sm:text-xl tabular-nums ${timerDanger ? 'text-bad-400 alert-flash' : 'text-base-300'}">${fmtTime(state.timer.remainingSeconds)}</div>
+          <div id="timer-display-compact" data-timer-display class="font-display tracking-[0.12em] text-lg sm:text-[1.625rem] leading-none tabular-nums ${timerDanger ? 'text-bad-400 alert-flash' : 'text-ink'}">${fmtTime(state.timer.remainingSeconds)}</div>
           ${centerCompact}
         </div>
         ${teamCardHtml('B', true)}
-        <button id="compact-toggle" class="shrink-0 self-center border border-ink/20 rounded-full px-2 py-1 text-[10px] hover:bg-ink/10 whitespace-nowrap">Full Screen (B)</button>
+        <button id="compact-toggle" class="btn-sec shrink-0 self-center rounded-[9px] px-3 py-1.5 text-[12px] font-bold whitespace-nowrap">Full Screen (B)</button>
       </div>
     </div>`;
   }
 
   let centerHtml;
   if (showBuzzBanner) {
+    const tc = state.currentBuzz.team === 'B' ? 'team-b' : 'team-a';
     centerHtml = `
-      <div class="pop-in text-center">
-        <div class="font-display text-2xl sm:text-3xl text-base-300 tracking-widest mb-1">BUZZED IN</div>
-        <div class="font-display text-[clamp(1.75rem,3.2vw,3.75rem)] leading-tight text-brand-300 break-words">${escapeHtml(state.currentBuzz.playerName)}</div>
-        <div class="text-base-400 mt-1 text-lg [overflow-wrap:anywhere]">${escapeHtml(buzzTeamName)}</div>
+      <div class="pop-in text-center ${tc} flex flex-col items-center gap-2">
+        <div class="eyebrow text-base">BUZZED IN</div>
+        <div class="h-mixed text-[clamp(1.75rem,3.4vw,3.5rem)] leading-tight tc-text break-words">${escapeHtml(state.currentBuzz.playerName)}</div>
+        <div class="text-base-300 text-xl [overflow-wrap:anywhere]">${escapeHtml(buzzTeamName)}</div>
       </div>`;
   } else if (state.bonus.active) {
     centerHtml = `
-      <div class="pop-in text-center">
-        <div class="font-display text-3xl lg:text-4xl leading-tight text-teamb-300 tracking-widest">BONUS ROUND</div>
-        <div class="text-base-300 mt-2">${escapeHtml(state.teams[state.bonus.team].name)} · Question ${Math.min(state.bonus.count + 1, 3)} of 3</div>
-        ${state.bonus.nominatedName ? `<div class="mt-3 inline-block bg-teamb-500/20 text-teamb-300 px-4 py-1.5 rounded-full text-sm speak-pulse">📢 ${escapeHtml(state.bonus.nominatedName)} is speaking</div>` : `<div class="mt-3 text-base-500 text-sm">Waiting for captain to nominate a speaker…</div>`}
+      <div class="pop-in text-center flex flex-col items-center gap-2.5">
+        <div class="font-display text-3xl lg:text-[2.375rem] leading-[1.1]">BONUS<br>ROUND</div>
+        <div class="text-base-300 text-lg">${escapeHtml(state.teams[state.bonus.team].name)} · Question ${Math.min(state.bonus.count + 1, 3)} of 3</div>
+        ${state.bonus.nominatedName ? `<div class="chip-navy px-4 py-2 text-[15px] mt-1 speak-pulse">${ICONS.mic} ${escapeHtml(state.bonus.nominatedName)} is speaking</div>` : `<div class="mt-1 text-base-500 text-sm">Waiting for captain to nominate a speaker…</div>`}
       </div>`;
   } else {
     centerHtml = `
-      <div class="pop-in text-center">
-        <div class="font-display text-4xl lg:text-5xl leading-tight text-base-200 tracking-widest">STARTER ROUND</div>
-        <div class="text-base-500 mt-2 text-sm uppercase tracking-[0.3em] soft-pulse">Buzzers open</div>
+      <div class="pop-in text-center flex flex-col items-center gap-2.5">
+        <div class="font-display text-4xl lg:text-[2.5rem] leading-[1.1]">STARTER<br>ROUND</div>
+        <div class="eyebrow text-[15px] soft-pulse">Buzzers open</div>
       </div>`;
   }
 
   const suddenDeathBanner = state.suddenDeath ? `
-    <div class="text-center py-2.5 px-4 rounded-xl bg-bad-600/20 border border-bad-500/60 text-bad-300 font-display text-xl sm:text-2xl tracking-widest alert-flash">
-      🚨 SUDDEN DEATH: NEXT CORRECT ANSWER WINS!
+    <div class="sd-banner font-display text-xl sm:text-[1.75rem] tracking-[0.06em] alert-flash">
+      <span class="text-[1.1em]">${ICONS.alert}</span> SUDDEN DEATH: NEXT CORRECT ANSWER WINS!
     </div>` : '';
+
+  const qrBtn = (mode, label) => `<button data-qr-mode="${mode}" class="text-[0.6875rem] px-3 py-1 rounded-full text-left ${window.qrmode === mode ? 'chip-navy' : 'chip-line'}">${label}</button>`;
 
   return `
   <div class="stage-shell min-h-screen flex flex-col ${bgClass} relative overflow-hidden">
     <div class="absolute inset-0 ${overlay}"></div>
-    <div class="relative flex-1 flex flex-col p-4 sm:p-8 gap-4 sm:gap-5">
+    <div class="stage-body relative flex-1 flex flex-col px-4 py-4 sm:px-11 sm:py-7 gap-3 sm:gap-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-base-400 text-xs sm:text-sm">
-        <div class="flex items-center gap-3">
-          <span class="font-display tracking-[0.3em] text-base-300">${phaseLabel()}</span>
-          <span class="px-2 py-0.5 rounded-full bg-brand-400/15 text-brand-300 text-[11px] uppercase tracking-wider whitespace-nowrap">${escapeHtml(state.tournamentRound)}</span>
+        <div class="flex items-center gap-3.5 min-w-0">
+          <img src="brand/crest.png" alt="" class="w-9 h-9 sm:w-11 sm:h-11 object-contain shrink-0">
+          <span class="font-display text-base sm:text-lg tracking-[0.14em] text-base-200 truncate">${phaseLabel()}</span>
+          <span class="chip-navy px-2.5 py-0.5 text-[0.75rem]">${escapeHtml(state.tournamentRound)}</span>
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           ${myRole === 'spectator' ? '<span class="px-2 py-0.5 rounded-full bg-good-500/15 text-good-300 text-[11px] uppercase tracking-wider">View Only</span>' : ''}
           <span>${state.connectedCount || 0} device${(state.connectedCount || 0) === 1 ? '' : 's'} connected</span>
-          <button id="compact-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10 whitespace-nowrap">Compact (B)</button>
-          <button id="chroma-toggle" class="border border-ink/20 rounded-full px-3 py-1 hover:bg-ink/10 whitespace-nowrap">Toggle BG (C)</button>
+          <button id="compact-toggle" class="btn-sec rounded-[9px] px-3 py-1 text-[0.75rem] font-bold whitespace-nowrap">Compact (B)</button>
+          <button id="chroma-toggle" class="btn-sec rounded-[9px] px-3 py-1 text-[0.75rem] font-bold whitespace-nowrap">Toggle BG (C)</button>
         </div>
       </div>
 
       <div class="flex justify-center">
-        <div id="timer-display-stage" data-timer-display class="font-display tracking-[0.25em] text-5xl sm:text-6xl tabular-nums ${timerDanger ? 'text-bad-400 alert-flash' : 'text-ink'}">${fmtTime(state.timer.remainingSeconds)}</div>
+        <div id="timer-display-stage" data-timer-display class="font-display tracking-[0.12em] text-5xl sm:text-[4.5rem] leading-none tabular-nums ${timerDanger ? 'text-bad-400 alert-flash' : 'text-ink'} ${state.suddenDeath ? 'timer-sd' : ''}">${fmtTime(state.timer.remainingSeconds)}</div>
       </div>
 
       ${suddenDeathBanner}
 
-      <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1">
+      <div class="stage-cards flex flex-col sm:flex-row gap-4 sm:gap-7 flex-1">
         ${teamCardHtml('A')}
-        <div class="flex flex-col items-center justify-center px-2 min-w-0 sm:w-[26%] sm:shrink-0">
+        <div class="flex flex-col items-center justify-center px-2 min-w-0 sm:w-[22%] sm:shrink-0">
           ${centerHtml}
         </div>
         ${teamCardHtml('B')}
       </div>
 
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-4 bg-card/40 rounded-2xl px-4 py-3 min-w-0">
+      <div class="flex flex-wrap sm:flex-nowrap items-end justify-between gap-4 sm:gap-5">
+        <div class="room-card flex flex-wrap items-center gap-5 px-5 py-3 min-w-0">
           <div>
-            <div class="text-[10px] uppercase tracking-[0.3em] text-base-400">Room ID</div>
-            <div class="font-display text-3xl tracking-[0.2em]">${state.roomId}</div>
+            <div class="eyebrow text-[11px]">Room ID</div>
+            <div class="font-display text-3xl sm:text-[2.25rem] leading-tight tracking-[0.18em]">${state.roomId}</div>
           </div>
-          <div class="flex flex-col gap-1">
-            <button data-qr-mode="player" class="text-xs px-2 py-1 rounded ${window.qrmode === 'player' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">Player QR</button>
+          <div class="flex flex-col gap-1.5">
+            ${qrBtn('player', 'Player QR')}
             <!-- Crew QR codes (Controller, Quiz Master) are not shown on the projected screen: anyone could scan them.
                  Crew open the main page on their own device, pick Controller or Quiz Master View and type the Room ID. -->
-            <button data-qr-mode="spectator" class="text-xs px-2 py-1 rounded ${window.qrmode === 'spectator' ? 'bg-brand-400 text-on font-semibold' : 'bg-base-700 text-base-300'}">🖥️ Link for Stage/Projector Displays (View Only)</button>
+            ${qrBtn('spectator', 'Link for stage/projector displays (view only)')}
           </div>
         </div>
-        <div class="flex flex-col items-end gap-1">
+        <div class="stage-band hidden sm:block">${shapeBand(2)}</div>
+        <div class="flex flex-col items-center gap-1 shrink-0">
           <div class="bg-white p-2 rounded-xl"><div id="qr-canvas" class="w-[120px] h-[120px] overflow-hidden"></div></div>
-          <button id="qr-copy-link" class="text-[10px] text-base-400 hover:text-base-200 underline max-w-[190px] truncate" title="${joinUrl(state.roomId, window.qrmode || 'player')}">Copy ${window.qrmode || 'player'} link</button>
+          <button id="qr-copy-link" class="text-[11px] text-base-400 hover:text-base-200 underline max-w-[190px] truncate" title="${joinUrl(state.roomId, window.qrmode || 'player')}">Copy ${window.qrmode || 'player'} link</button>
         </div>
       </div>
     </div>
@@ -1770,6 +1827,7 @@ function wireStage() {
 function viewAdmin() {
   if (clientLinkStatus !== 'connected' || !state) {
     return `<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
+      <img src="brand/crest.png" alt="" class="crest" style="width:100px;height:100px;margin:0 0 6px;">
       <p class="font-display text-3xl soft-pulse">${clientLinkStatus === 'reconnecting' ? 'Reconnecting to stage…' : 'Connecting to Room ' + myRoomId + '…'}</p>
       <p class="text-base-500 text-sm">Make sure the Stage View is running on Room <span class="text-base-300 font-semibold">${myRoomId}</span>.</p>
     </div>`;
@@ -1783,11 +1841,19 @@ function viewAdmin() {
     // wireAdmin/hostHandleData), which mints a brand-new Room ID, broadcasts
     // it to every connected screen so they all follow along, then reloads
     // itself into that same new room with fresh QR codes.
-    return `<div class="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <div class="font-display text-4xl">🏆 ${escapeHtml(state.teams[state.winner].name)} wins!</div>
-      <div class="text-base-400">${state.teams.A.score} – ${state.teams.B.score}</div>
-      <button id="btn-force-new-room" class="bg-brand-400 text-on font-bold rounded-xl px-6 py-3 btn-press">🔄 Setup Next New Match</button>
-      <p class="text-base-500 text-xs max-w-xs">Spins up a brand-new Room ID and QR code, and pulls every connected screen — Stage, Quiz Master, Spectators, and Players — into it automatically.</p>
+    return `<div class="min-h-screen flex flex-col bg-base-950">
+      ${shapeBand(3)}
+      <div class="flex-1 flex items-center justify-center px-6 py-8">
+        <div class="ui-card-sand w-full max-w-md flex flex-col items-center gap-3 text-center px-6 py-8 pop-in">
+          <div class="eyebrow">Controller · Room ${state.roomId}</div>
+          <div class="text-[2.25rem] text-ink">${ICONS.trophy}</div>
+          <div class="font-display text-3xl leading-tight">${escapeHtml(state.teams[state.winner].name)} wins!</div>
+          <div class="text-base-400 text-lg tabular-nums">${state.teams.A.score} – ${state.teams.B.score}</div>
+          <button id="btn-force-new-room" class="mt-2 bg-brand-400 text-on font-bold rounded-xl px-6 py-3 btn-press">Setup Next New Match</button>
+          <p class="text-base-500 text-[13px] max-w-xs">Spins up a brand-new Room ID and QR code, and pulls every connected screen — Stage, Quiz Master, Spectators, and Players — into it automatically.</p>
+        </div>
+      </div>
+      ${shapeBand(11)}
     </div>`;
   }
 
@@ -1797,86 +1863,86 @@ function viewAdmin() {
   // incoming broadcast, so mid-edit text survives the once-a-second re-render.
   ensureRosterDraft();
 
+  const inputCls = 'bg-card border-[1.5px] border-base-700 rounded-[11px] focus:outline-none focus:border-ink';
+
   const rosterEditor = (tk, team) => {
     const draft = rosterDraft[tk];
     return `
-    <div class="bg-base-900 border border-base-800 rounded-xl p-4">
-      <div class="flex items-center justify-between">
-        <label class="text-xs uppercase tracking-wider text-base-400">Team ${tk} name</label>
-        <button data-reload-roster="${tk}" class="text-[10px] text-base-500 hover:text-base-300 underline underline-offset-2">↻ Reload from Stage</button>
+    <div class="ui-card ${tk === 'A' ? 'team-a' : 'team-b'} p-3.5 flex flex-col gap-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <label class="lab">Team ${tk} name</label>
+        <button data-reload-roster="${tk}" class="text-[11px] text-base-400 hover:text-ink underline underline-offset-2">Reload from Stage</button>
       </div>
-      <input id="roster-name-${tk}" data-team-name="${tk}" value="${escapeHtml(draft.name)}" class="mt-1 w-full bg-base-950 border border-base-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-400" />
-      <label class="text-xs uppercase tracking-wider text-base-400 mt-3 block">Roster (one name per line)</label>
-      <textarea id="roster-text-${tk}" data-roster="${tk}" rows="4" class="mt-1 w-full bg-base-950 border border-base-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-400" placeholder="Ada Lovelace&#10;Alan Turing">${escapeHtml(draft.rosterText)}</textarea>
+      <input id="roster-name-${tk}" data-team-name="${tk}" value="${escapeHtml(draft.name)}" class="w-full ${inputCls} px-3 py-2 text-sm" />
+      <label class="lab mt-1">Roster (one name per line)</label>
+      <textarea id="roster-text-${tk}" data-roster="${tk}" rows="3" class="w-full ${inputCls} px-3 py-2 text-[13.5px] leading-normal" placeholder="Ada Lovelace&#10;Alan Turing">${escapeHtml(draft.rosterText)}</textarea>
       ${team.players.length ? `
-      <div class="mt-3 space-y-1">
-        <div class="text-xs uppercase tracking-wider text-base-400 mb-1">Captain</div>
+      <div class="mt-1 flex flex-col gap-0.5">
+        <div class="lab mb-0.5">Captain</div>
         ${team.players.map((p) => `
-          <label class="flex items-center gap-2 text-sm">
+          <label class="flex items-center gap-2 text-[13.5px]">
             <input type="radio" name="captain-${tk}" data-captain="${tk}" value="${p.id}" ${draft.captainId === p.id ? 'checked' : ''} class="accent-brand-400" />
-            <span>${escapeHtml(p.name)} ${p.connPeerId ? '<span class=\"text-good-400 text-xs\">●</span>' : '<span class=\"text-base-600 text-xs\">○</span>'}</span>
+            <span>${escapeHtml(p.name)}</span> ${p.connPeerId ? '<span class=\"inline-block w-2 h-2 rounded-full bg-good-400\"></span>' : '<span class=\"inline-block w-2 h-2 rounded-full bg-base-600\"></span>'}
           </label>`).join('')}
       </div>` : ''}
-      <p class="text-base-600 text-[10px] mt-2">Edits here stay local until you hit Broadcast below.</p>
+      <p class="admin-note text-base-500 text-[11px] mt-1">Edits here stay local until you hit Broadcast below.</p>
     </div>`;
   };
 
   const scoreControls = (tk, team) => `
-    <div class="bg-base-900 border border-base-800 rounded-xl px-4 py-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <div class="text-xs text-base-400">${escapeHtml(team.name)}</div>
-          <div class="font-display text-3xl tabular-nums">${team.score}</div>
-        </div>
-        <div class="flex gap-1">
-          <button data-score="${tk}:-5" class="w-9 h-9 rounded-lg bg-bad-500/20 text-bad-300 font-bold btn-press">-5</button>
-          <button data-score="${tk}:-1" class="w-9 h-9 rounded-lg bg-bad-500/10 text-bad-300 font-bold btn-press">-1</button>
-          <button data-score="${tk}:1" class="w-9 h-9 rounded-lg bg-good-500/10 text-good-300 font-bold btn-press">+1</button>
-          <button data-score="${tk}:5" class="w-9 h-9 rounded-lg bg-good-500/20 text-good-300 font-bold btn-press">+5</button>
-        </div>
+    <div class="ui-card ${tk === 'A' ? 'team-a' : 'team-b'} px-3.5 py-2.5 flex flex-col gap-1.5" style="border-top:6px solid var(--tc);">
+      <div class="text-[13px] text-base-400 truncate" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
+      <div class="font-display text-[2rem] leading-none tabular-nums">${team.score}</div>
+      <div class="grid grid-cols-4 gap-1">
+        <button data-score="${tk}:-5" class="btn-badsoft h-8 rounded-[9px] text-[12.5px] font-bold btn-press">−5</button>
+        <button data-score="${tk}:-1" class="btn-badsoft h-8 rounded-[9px] text-[12.5px] font-bold btn-press">−1</button>
+        <button data-score="${tk}:1" class="btn-goodsoft h-8 rounded-[9px] text-[12.5px] font-bold btn-press">+1</button>
+        <button data-score="${tk}:5" class="btn-goodsoft h-8 rounded-[9px] text-[12.5px] font-bold btn-press">+5</button>
       </div>
-      <div class="flex items-center gap-1.5 mt-2">
-        <input type="number" data-set-score-input="${tk}" placeholder="Overwrite score…" class="flex-1 min-w-0 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-xs" />
-        <button data-set-score-btn="${tk}" class="text-xs px-2.5 py-1.5 rounded-lg bg-base-700 hover:bg-base-600 shrink-0">Set</button>
+      <div class="flex items-center gap-1.5">
+        <input type="number" data-set-score-input="${tk}" placeholder="Overwrite score…" class="flex-1 min-w-0 ${inputCls} px-2.5 py-1.5 text-[13px]" />
+        <button data-set-score-btn="${tk}" class="btn-sec text-[12.5px] font-bold px-3 py-1.5 rounded-[9px] shrink-0">Set</button>
       </div>
     </div>`;
 
   let controlPanel;
   if (state.currentBuzz) {
+    const tc = state.currentBuzz.team === 'B' ? 'team-b' : 'team-a';
     controlPanel = `
-      <div class="bg-brand-400/10 border border-brand-400/40 rounded-2xl p-5 text-center pop-in">
-        <div class="text-xs uppercase tracking-[0.3em] text-brand-300">Buzzed In</div>
-        <div class="font-display text-3xl mt-1">${escapeHtml(state.currentBuzz.playerName)}</div>
-        <div class="text-base-400 text-sm mb-4">${escapeHtml(state.teams[state.currentBuzz.team].name)}</div>
-        ${state.suddenDeath ? '<div class="text-bad-300 text-xs mb-3 uppercase tracking-wider alert-flash">Sudden Death — this answer can decide the match</div>' : ''}
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-starter-incorrect" class="bg-bad-500 hover:bg-bad-400 text-on font-bold rounded-xl py-3 btn-press">Interrupt Incorrect (−5)</button>
-          <button id="btn-starter-incorrect-zero" class="bg-bad-500/60 hover:bg-bad-500/80 text-on font-bold rounded-xl py-3 btn-press">Starter Incorrect (0)</button>
+      <div class="${tc} rounded-2xl p-5 text-center pop-in flex flex-col items-center gap-1.5" style="border:2px solid var(--tc);background:var(--tc-soft);">
+        <div class="eyebrow tc-text">Buzzed In</div>
+        <div class="h-mixed text-[2rem]">${escapeHtml(state.currentBuzz.playerName)}</div>
+        <div class="text-base-400 text-sm mb-2">${escapeHtml(state.teams[state.currentBuzz.team].name)}</div>
+        ${state.suddenDeath ? `<div class="text-bad-400 text-xs mb-2 uppercase tracking-wider font-bold alert-flash inline-flex items-center gap-1">${ICONS.alert} Sudden Death — this answer can decide the match</div>` : ''}
+        <div class="grid grid-cols-2 gap-2 w-full">
+          <button id="btn-starter-incorrect" class="bg-bad-500 hover:bg-bad-600 text-on font-bold rounded-xl py-3 px-2 btn-press">Interrupt Incorrect (−5)</button>
+          <button id="btn-starter-incorrect-zero" class="btn-badsoft font-bold rounded-xl py-3 px-2 btn-press">Starter Incorrect (0)</button>
         </div>
-        <p class="text-base-500 text-[11px] mt-2">Either wrong answer permanently locks out ${escapeHtml(state.teams[state.currentBuzz.team].name)} for this question — the other team's buzzers stay live. Use the <strong>+10 Starter Correct</strong> button below for a correct answer.</p>
+        <p class="admin-note text-base-500 text-[12px] mt-1.5">Either wrong answer permanently locks out ${escapeHtml(state.teams[state.currentBuzz.team].name)} for this question — the other team's buzzers stay live. Use the <strong>+10 Starter Correct</strong> button for a correct answer.</p>
       </div>`;
   } else if (state.bonus.active) {
     const team = state.teams[state.bonus.team];
+    const tc = state.bonus.team === 'B' ? 'team-b' : 'team-a';
     controlPanel = `
-      <div class="bg-teamb-400/10 border border-teamb-400/40 rounded-2xl p-5 pop-in">
-        <div class="text-xs uppercase tracking-[0.3em] text-teamb-300 mb-1">Bonus Round Control</div>
-        <p class="text-sm text-base-300 mb-3">Only accept answers from Captain or Nominated Speaker.</p>
-        <div class="text-sm mb-2">Question ${Math.min(state.bonus.count + 1, 3)} of 3 · ${escapeHtml(team.name)}</div>
-        <div class="flex flex-wrap gap-2 mb-4">
-          ${team.players.map((p) => `<button data-nominate="${p.id}" class="text-sm px-3 py-1.5 rounded-full border ${state.bonus.nominatedId === p.id ? 'bg-teamb-400 text-on border-teamb-400 font-semibold' : 'border-base-600 text-base-200 hover:border-teamb-400'}">${p.isCaptain ? '👑 ' : ''}${escapeHtml(p.name)}</button>`).join('') || '<span class="text-base-500 text-sm">No players on this team yet</span>'}
+      <div class="${tc} rounded-2xl p-5 pop-in flex flex-col gap-2.5" style="border:2px solid var(--tc);background:var(--tc-soft);">
+        <div class="eyebrow tc-text">Bonus Round Control</div>
+        <p class="text-[13px] text-base-300">Only accept answers from Captain or Nominated Speaker.</p>
+        <div class="font-bold">Question ${Math.min(state.bonus.count + 1, 3)} of 3 · ${escapeHtml(team.name)}</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${team.players.map((p) => `<button data-nominate="${p.id}" class="text-[13px] px-3 py-1.5 ${state.bonus.nominatedId === p.id ? 'chip-navy' : 'chip-line hover:border-ink'}">${p.isCaptain ? `<span class="${state.bonus.nominatedId === p.id ? '' : 'tc-text'}">${ICONS.crown}</span>` : ''}${escapeHtml(p.name)}</button>`).join('') || '<span class="text-base-500 text-sm">No players on this team yet</span>'}
         </div>
-        <div class="flex gap-3">
-          <button id="btn-bonus-correct" class="flex-1 bg-good-500 hover:bg-good-400 text-on font-bold rounded-xl py-3 btn-press">Bonus Correct (+5)</button>
-          <button id="btn-bonus-miss" class="flex-1 bg-base-700 hover:bg-base-600 text-ink font-bold rounded-xl py-3 btn-press">Bonus Miss / Next</button>
+        <div class="flex gap-2">
+          <button id="btn-bonus-correct" class="flex-1 bg-good-500 hover:bg-good-600 text-on font-bold rounded-xl py-3 btn-press">Bonus Correct (+5)</button>
+          <button id="btn-bonus-miss" class="flex-1 btn-sec font-bold rounded-xl py-3 btn-press">Bonus Miss / Next</button>
         </div>
-        <p class="text-base-500 text-[11px] mt-2">The 3rd bonus question automatically returns to a fresh Starter Round — no reset needed.</p>
+        <p class="admin-note text-base-500 text-[12px]">The 3rd bonus question automatically returns to a fresh Starter Round — no reset needed.</p>
       </div>`;
   } else {
     controlPanel = `
-      <div class="bg-base-900 border border-base-800 rounded-2xl p-5 text-center">
-        <div class="text-xs uppercase tracking-[0.3em] text-base-400 mb-1">Starter Round</div>
+      <div class="ui-card p-5 text-center">
+        <div class="eyebrow mb-1">Starter Round</div>
         <p class="text-base-400 text-sm soft-pulse">Waiting for a player to buzz in…</p>
-        ${state.suddenDeath ? '<p class="text-bad-300 text-xs mt-2 uppercase tracking-wider alert-flash">🚨 Sudden Death is active</p>' : ''}
+        ${state.suddenDeath ? `<p class="text-bad-400 text-xs mt-2 uppercase tracking-wider font-bold alert-flash inline-flex items-center gap-1">${ICONS.alert} Sudden Death is active</p>` : ''}
         ${Object.values(state.lockoutTeams).some(Boolean) ? `<p class="text-bad-400 text-xs mt-2">${state.lockoutTeams.A ? escapeHtml(state.teams.A.name) + ' locked out this question. ' : ''}${state.lockoutTeams.B ? escapeHtml(state.teams.B.name) + ' locked out this question.' : ''}</p>` : ''}
       </div>`;
   }
@@ -1885,55 +1951,55 @@ function viewAdmin() {
   // broadcast to every connected device and read by the End-of-Game
   // Celebration to pick its visual tier (see viewCeremony*).
   const tournamentRoundCard = `
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4">
-      <label for="tournament-round-select" class="text-xs uppercase tracking-wider text-base-400">Tournament Round Selector</label>
-      <select id="tournament-round-select" class="mt-1 w-full bg-base-950 border border-base-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-400">
+    <div class="ui-card px-4 py-3 flex flex-col gap-1.5">
+      <label for="tournament-round-select" class="lab">Tournament Round Selector</label>
+      <select id="tournament-round-select" class="w-full ${inputCls} px-3 py-2 text-sm">
         ${TOURNAMENT_ROUNDS.map((r) => `<option value="${escapeHtml(r)}" ${state.tournamentRound === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
       </select>
-      <p class="text-base-500 text-[11px] mt-2">Shown on the Stage View and Quiz Master header, and decides the End-of-Game Celebration's visual tier (standard win / bronze / gold).</p>
+      <p class="admin-note text-base-500 text-[12px]">Shown on the Stage View and Quiz Master header, and decides the End-of-Game Celebration's visual tier (standard win / bronze / gold).</p>
     </div>`;
 
   // Streamlined workflow: questions are read from a printed paper script and
   // media is cued through external presentation software, so this panel shows
   // only a plain running counter — never question text, type, or an answer key.
   const questionCounterCard = `
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4 flex items-center justify-between">
+    <div class="ui-card px-4 py-3 flex items-center justify-between gap-2">
       <div>
-        <div class="text-xs uppercase tracking-wider text-base-400">Current Question Number</div>
-        <div class="font-display text-4xl tabular-nums">${state.questionNumber}</div>
+        <div class="lab">Current Question Number</div>
+        <div class="font-display text-[2.25rem] leading-tight tabular-nums">${state.questionNumber}</div>
       </div>
       <div class="flex gap-2">
-        <button id="btn-q-prev" class="w-10 h-10 rounded-lg bg-base-700 hover:bg-base-600 font-bold">−</button>
-        <button id="btn-q-next" class="w-10 h-10 rounded-lg bg-base-700 hover:bg-base-600 font-bold">+</button>
+        <button id="btn-q-prev" class="btn-sec w-11 h-10 rounded-xl font-bold text-lg">−</button>
+        <button id="btn-q-next" class="btn-sec w-11 h-10 rounded-xl font-bold text-lg">+</button>
       </div>
     </div>`;
 
   // The 3 macro workflow keys — always visible, regardless of buzz/bonus state.
   const canCorrect = !!state.currentBuzz && !state.bonus.active;
   const macroBar = `
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4">
-      <div class="text-xs uppercase tracking-wider text-base-400 mb-3">Workflow Controls</div>
+    <div class="ui-card px-4 py-3 flex flex-col gap-2">
+      <div class="lab">Workflow Controls</div>
       <div class="grid grid-cols-3 gap-2">
-        <button id="btn-skip" class="bg-base-200 text-on font-bold rounded-xl py-3 px-2 text-sm btn-press">⏭️ Skip / No Answer</button>
-        <button id="btn-starter-correct" ${canCorrect ? '' : 'disabled'} class="font-bold rounded-xl py-3 px-2 text-sm btn-press ${canCorrect ? 'bg-good-500 hover:bg-good-400 text-on' : 'bg-base-800 text-base-600 cursor-not-allowed'}">+10 Starter Correct</button>
-        <button id="btn-force-reset" class="bg-bad-900/60 hover:bg-bad-900/80 text-bad-100 font-bold rounded-xl py-3 px-2 text-sm btn-press">🔄 Manual Override / Force Reset</button>
+        <button id="btn-skip" class="btn-sec font-bold rounded-xl py-2.5 px-2 text-[13px] leading-tight btn-press">Skip / No Answer</button>
+        <button id="btn-starter-correct" ${canCorrect ? '' : 'disabled'} class="font-bold rounded-xl py-2.5 px-2 text-[13px] leading-tight btn-press ${canCorrect ? 'bg-good-500 hover:bg-good-600 text-on' : 'bg-base-800 text-base-600 cursor-not-allowed'}">+10 Starter Correct</button>
+        <button id="btn-force-reset" class="btn-badsoft font-bold rounded-xl py-2.5 px-2 text-[13px] leading-tight btn-press">Manual Override / Force Reset</button>
       </div>
-      <p class="text-base-500 text-[11px] mt-2">Skip advances the question number · Force Reset never changes scores or the question number.</p>
+      <p class="admin-note text-base-500 text-[12px]">Skip advances the question number · Force Reset never changes scores or the question number.</p>
     </div>`;
 
   // ---- Real-Time Live Alerts for Backstage & Tech Crew ----------------------
   const mediaKindLabel = (kind) => (kind === 'picture' ? 'Picture' : 'Audio');
 
   const mediaWarningBanner = state.mediaWarning ? `
-    <div class="bg-brand-400/20 border border-brand-400/60 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap alert-flash">
-      <div class="text-brand-200 text-sm font-semibold">⚠️ UPCOMING CUE: ${mediaKindLabel(state.mediaWarning.kind)} Round scheduled in 30 seconds!</div>
-      <button data-dismiss-media="${state.mediaWarning.id}" class="shrink-0 text-xs bg-base-800 hover:bg-base-700 text-brand-100 font-bold rounded-lg px-3 py-2 btn-press">⏸️ Postpone Media / Dismiss</button>
+    <div class="rounded-2xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap alert-flash" style="background:#f6eedc;border:1.5px solid #e2cf9f;">
+      <div class="text-[#6b4e12] text-sm font-bold inline-flex items-center gap-2">${ICONS.alert} UPCOMING CUE: ${mediaKindLabel(state.mediaWarning.kind)} Round scheduled in 30 seconds!</div>
+      <button data-dismiss-media="${state.mediaWarning.id}" class="btn-sec shrink-0 text-xs font-bold rounded-[9px] px-3 py-2 btn-press">Postpone Media / Dismiss</button>
     </div>` : '';
 
   const mediaAlertBanner = state.mediaAlert ? `
-    <div class="bg-bad-600 border border-bad-400 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap alert-flash">
-      <div class="text-ink text-lg sm:text-xl font-display tracking-wide">🚨 MEDIA CUE: ASK PICTURE/AUDIO ROUND ON EXTERNAL SLIDES NOW!</div>
-      <button data-dismiss-media="${state.mediaAlert.id}" class="shrink-0 text-xs bg-card/30 hover:bg-card/50 text-ink font-bold rounded-lg px-3 py-2 btn-press">⏸️ Postpone Media / Dismiss</button>
+    <div class="bg-bad-500 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap alert-flash">
+      <div class="text-on text-base font-bold inline-flex items-center gap-2.5">${ICONS.alert} MEDIA CUE: ASK PICTURE/AUDIO ROUND ON EXTERNAL SLIDES NOW!</div>
+      <button data-dismiss-media="${state.mediaAlert.id}" class="shrink-0 text-xs bg-black/25 hover:bg-black/35 text-on font-bold rounded-[9px] px-3 py-2 btn-press">Postpone Media / Dismiss</button>
     </div>` : '';
 
   // ---- Time-Based Picture & Audio Round Scheduler ---------------------------
@@ -1941,110 +2007,116 @@ function viewAdmin() {
   // form's in-progress values survive the once-a-second admin re-render.
   const schedRows = state.mediaSchedule.slice().sort((x, y) => x.atSeconds - y.atSeconds).map((entry) => {
     let status, statusClass;
-    if (entry.dismissed && !entry.fired) { status = 'Postponed'; statusClass = 'bg-base-700 text-base-300'; }
-    else if (entry.fired) { status = 'Fired'; statusClass = 'bg-good-500/20 text-good-300'; }
-    else if (state.mediaWarning && state.mediaWarning.id === entry.id) { status = 'Upcoming'; statusClass = 'bg-brand-400/20 text-brand-300'; }
-    else { status = 'Pending'; statusClass = 'bg-base-800 text-base-400'; }
+    if (entry.dismissed && !entry.fired) { status = 'Postponed'; statusClass = 'chip-sand'; }
+    else if (entry.fired) { status = 'Fired'; statusClass = 'bg-[#e3f1e9] text-good-500'; }
+    else if (state.mediaWarning && state.mediaWarning.id === entry.id) { status = 'Upcoming'; statusClass = 'bg-[#f6eedc] text-[#7a5a16]'; }
+    else { status = 'Pending'; statusClass = 'chip-sand'; }
     return `
-      <div class="flex items-center justify-between gap-2 bg-base-950 border border-base-800 rounded-lg px-3 py-2">
-        <div class="text-sm">
+      <div class="flex items-center justify-between gap-2 rounded-[10px] px-3 py-1.5" style="background:#f1eee6;">
+        <div class="text-sm flex items-center gap-2.5 min-w-0">
           <span class="font-display tabular-nums">${fmtTime(entry.atSeconds)}</span>
-          <span class="text-base-400 ml-2">${entry.kind === 'picture' ? '🖼️ Picture' : '🔊 Audio'} · Asset #${entry.assetIndex}</span>
+          <span class="text-base-400 inline-flex items-center gap-1.5 truncate">${entry.kind === 'picture' ? ICONS.picture + ' Picture' : ICONS.audio + ' Audio'} · Asset #${entry.assetIndex}</span>
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-[10px] px-2 py-1 rounded-full ${statusClass}">${status}</span>
-          <button data-remove-media="${entry.id}" class="text-xs text-base-500 hover:text-bad-400" title="Remove trigger">🗑️</button>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${statusClass}">${status}</span>
+          <button data-remove-media="${entry.id}" class="text-sm text-base-500 hover:text-bad-400" title="Remove trigger">${ICONS.bin}</button>
         </div>
       </div>`;
   }).join('') || '<p class="text-base-500 text-xs">No triggers scheduled yet.</p>';
 
   const mediaSchedulerCard = `
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4">
-      <div class="font-semibold text-sm mb-1">Media Automation &amp; Schedule Scheduler</div>
-      <p class="text-base-500 text-[11px] mb-3">Fires automatically when the Master Match Timer's countdown reaches the trigger time — with a 30-second amber warning first.</p>
-      <div class="flex flex-wrap items-end gap-2 mb-3">
+    <div class="ui-card px-4 py-3 flex flex-col gap-2">
+      <div class="lab">Media Automation &amp; Schedule Scheduler</div>
+      <p class="admin-note text-base-500 text-[12px]">Fires automatically when the Master Match Timer's countdown reaches the trigger time — with a 30-second amber warning first.</p>
+      <div class="flex flex-wrap items-end gap-2">
         <div>
-          <label class="text-[10px] uppercase tracking-wider text-base-500 block">Trigger at (MM:SS)</label>
+          <label class="lab text-[10.5px] block mb-1">Trigger at (MM:SS)</label>
           <div class="flex items-center gap-1">
-            <input id="sched-min" type="number" min="0" max="99" value="${escapeHtml(schedDraft.atMinutes)}" placeholder="MM" class="w-14 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-center text-sm" />
+            <input id="sched-min" type="number" min="0" max="99" value="${escapeHtml(schedDraft.atMinutes)}" placeholder="MM" class="w-14 ${inputCls} px-2 py-1.5 text-center text-sm" />
             <span class="text-base-500">:</span>
-            <input id="sched-sec" type="number" min="0" max="59" value="${escapeHtml(schedDraft.atSeconds)}" placeholder="SS" class="w-14 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-center text-sm" />
+            <input id="sched-sec" type="number" min="0" max="59" value="${escapeHtml(schedDraft.atSeconds)}" placeholder="SS" class="w-14 ${inputCls} px-2 py-1.5 text-center text-sm" />
           </div>
         </div>
         <div>
-          <label class="text-[10px] uppercase tracking-wider text-base-500 block">Type</label>
-          <select id="sched-kind" class="bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-sm">
+          <label class="lab text-[10.5px] block mb-1">Type</label>
+          <select id="sched-kind" class="${inputCls} px-2 py-1.5 text-sm">
             <option value="picture" ${schedDraft.kind === 'picture' ? 'selected' : ''}>Picture</option>
             <option value="audio" ${schedDraft.kind === 'audio' ? 'selected' : ''}>Audio</option>
           </select>
         </div>
         <div>
-          <label class="text-[10px] uppercase tracking-wider text-base-500 block">Asset Index / Track #</label>
-          <input id="sched-asset" type="number" min="0" value="${escapeHtml(schedDraft.assetIndex)}" class="w-24 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-center text-sm" />
+          <label class="lab text-[10.5px] block mb-1">Asset Index / Track #</label>
+          <input id="sched-asset" type="number" min="0" value="${escapeHtml(schedDraft.assetIndex)}" class="w-20 ${inputCls} px-2 py-1.5 text-center text-sm" />
         </div>
-        <button id="btn-sched-add" class="text-sm bg-teamb-400 hover:bg-teamb-300 text-on font-bold rounded-lg px-3 py-2 btn-press">+ Add Trigger</button>
+        <button id="btn-sched-add" class="text-[13px] bg-brand-400 hover:bg-brand-300 text-on font-bold rounded-[9px] px-3 py-2 btn-press">+ Add Trigger</button>
       </div>
       <div class="space-y-1.5">
         ${schedRows}
       </div>
     </div>`;
 
-  return `
-  <div class="min-h-screen px-4 py-6 max-w-xl mx-auto space-y-5 fade-in">
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="text-xs uppercase tracking-[0.3em] text-base-500">Controller · Room ${state.roomId}</div>
-        <h1 class="font-display text-3xl">Admin Panel</h1>
-      </div>
-      <div class="text-xs px-2 py-1 rounded-full bg-good-500/20 text-good-300">● connected</div>
-    </div>
-
-    ${mediaAlertBanner}
-    ${mediaWarningBanner}
-
-    ${tournamentRoundCard}
-    ${questionCounterCard}
-    ${macroBar}
-
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-3">
+  const timerCard = `
+    <div class="ui-card px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs uppercase tracking-wider text-base-400">Master Match Timer</div>
-          <div id="timer-display-admin" data-timer-display class="font-display text-4xl tabular-nums ${state.timer.running && state.timer.remainingSeconds <= 30 ? 'text-bad-400 alert-flash' : ''}">${fmtTime(state.timer.remainingSeconds)}</div>
+          <div class="lab whitespace-nowrap">Master Match Timer</div>
+          <div id="timer-display-admin" data-timer-display class="font-display text-[2.25rem] leading-tight tabular-nums ${state.timer.running && state.timer.remainingSeconds <= 30 ? 'text-bad-400 alert-flash' : ''}">${fmtTime(state.timer.remainingSeconds)}</div>
         </div>
-        <div class="flex gap-2">
-          <button id="btn-timer-start" class="px-3 py-2 rounded-lg bg-good-500 text-on font-bold text-sm btn-press">⏱️ Start</button>
-          <button id="btn-timer-pause" class="px-3 py-2 rounded-lg bg-base-700 text-sm font-bold btn-press">⏸️ Pause</button>
-          <button id="btn-timer-edit" class="px-3 py-2 rounded-lg bg-base-700 text-sm font-bold btn-press">✏️ Edit</button>
+        <div class="flex gap-1.5">
+          <button id="btn-timer-start" class="px-3 py-2 rounded-[9px] bg-good-500 hover:bg-good-600 text-on font-bold text-[12.5px] btn-press inline-flex items-center gap-1.5">${ICONS.play} Start</button>
+          <button id="btn-timer-pause" class="btn-sec px-3 py-2 rounded-[9px] text-[12.5px] font-bold btn-press inline-flex items-center gap-1.5">${ICONS.pause} Pause</button>
+          <button id="btn-timer-edit" class="btn-sec px-3 py-2 rounded-[9px] text-[12.5px] font-bold btn-press inline-flex items-center gap-1.5">${ICONS.edit} Edit</button>
         </div>
       </div>
-      <div id="timer-edit-form" class="hidden flex items-center gap-2">
-        <input id="timer-minutes" type="number" min="0" max="99" value="${Math.floor(state.timer.totalSeconds / 60)}" class="w-16 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-center" /> <span class="text-base-500 text-sm">min</span>
-        <input id="timer-seconds" type="number" min="0" max="59" value="${state.timer.totalSeconds % 60}" class="w-16 bg-base-950 border border-base-700 rounded-lg px-2 py-1.5 text-center" /> <span class="text-base-500 text-sm">sec</span>
-        <button id="btn-timer-save" class="px-3 py-1.5 rounded-lg bg-brand-400 text-on font-bold text-sm">Save</button>
+      <div id="timer-edit-form" class="hidden flex items-center gap-2 mt-2">
+        <input id="timer-minutes" type="number" min="0" max="99" value="${Math.floor(state.timer.totalSeconds / 60)}" class="w-16 ${inputCls} px-2 py-1.5 text-center" /> <span class="text-base-500 text-sm">min</span>
+        <input id="timer-seconds" type="number" min="0" max="59" value="${state.timer.totalSeconds % 60}" class="w-16 ${inputCls} px-2 py-1.5 text-center" /> <span class="text-base-500 text-sm">sec</span>
+        <button id="btn-timer-save" class="px-3 py-1.5 rounded-[9px] bg-brand-400 text-on font-bold text-sm">Save</button>
       </div>
-    </div>
+    </div>`;
 
-    ${controlPanel}
-
-    <div class="grid grid-cols-2 gap-3">
-      ${scoreControls('A', a)}
-      ${scoreControls('B', b)}
-    </div>
-
-    <div class="bg-base-900 border border-base-800 rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-3">
-        <div class="font-semibold text-sm">Team Setup (names &amp; rosters)</div>
-        <button id="btn-broadcast-roster" class="text-xs bg-brand-400 hover:bg-brand-300 text-on font-bold rounded-lg px-3 py-2 btn-press">📡 Broadcast Roster Updates</button>
+  const rosterCard = `
+    <div class="ui-card px-4 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="lab">Team Setup (names &amp; rosters)</div>
+        <button id="btn-broadcast-roster" class="text-[12.5px] bg-brand-400 hover:bg-brand-300 text-on font-bold rounded-[9px] px-3 py-2 btn-press inline-flex items-center gap-1.5 shrink-0">${ICONS.broadcast} Broadcast Roster Updates</button>
       </div>
-      <div class="grid sm:grid-cols-2 gap-3">
+      <div class="grid sm:grid-cols-2 gap-2.5">
         ${rosterEditor('A', a)}
         ${rosterEditor('B', b)}
       </div>
-      <p class="text-base-500 text-[11px] mt-3">This panel never closes or resets while you edit — broadcasting pushes names, rosters, and captain picks to the Stage view in one shot and leaves these forms exactly as they are.</p>
-    </div>
+      <p class="admin-note text-base-500 text-[11px]">This panel never closes or resets while you edit — broadcasting pushes names, rosters, and captain picks to the Stage view in one shot and leaves these forms exactly as they are.</p>
+    </div>`;
 
-    ${mediaSchedulerCard}
+  // Three columns on a computer (live controls · judging and scores · setup), one column on a phone or tablet.
+  return `
+  <div class="admin-shell min-h-screen px-4 py-6 max-w-xl mx-auto space-y-4 lg:space-y-0 fade-in">
+    <div class="admin-col space-y-4 lg:space-y-0">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="eyebrow text-[11px]">Controller · Room ${state.roomId}</div>
+          <h1 class="font-display text-[1.875rem] leading-tight">Admin Panel</h1>
+        </div>
+        <div class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#e3f1e9] text-good-500 inline-flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-good-500"></span>connected</div>
+      </div>
+      ${mediaAlertBanner}
+      ${mediaWarningBanner}
+      ${tournamentRoundCard}
+      ${questionCounterCard}
+      ${macroBar}
+      ${timerCard}
+    </div>
+    <div class="admin-col space-y-4 lg:space-y-0">
+      ${controlPanel}
+      <div class="grid grid-cols-2 gap-2.5">
+        ${scoreControls('A', a)}
+        ${scoreControls('B', b)}
+      </div>
+    </div>
+    <div class="admin-col space-y-4 lg:space-y-0">
+      ${rosterCard}
+      ${mediaSchedulerCard}
+    </div>
   </div>`;
 }
 
@@ -2169,6 +2241,7 @@ function wireAdmin() {
 function viewQuizMaster() {
   if (clientLinkStatus !== 'connected' || !state) {
     return `<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
+      <img src="brand/crest.png" alt="" class="crest" style="width:100px;height:100px;margin:0 0 6px;">
       <p class="font-display text-3xl soft-pulse">${clientLinkStatus === 'reconnecting' ? 'Reconnecting to stage…' : 'Connecting to Room ' + myRoomId + '…'}</p>
       <p class="text-base-500 text-sm">Make sure the Stage View is running on Room <span class="text-base-300 font-semibold">${myRoomId}</span>.</p>
     </div>`;
@@ -2176,15 +2249,21 @@ function viewQuizMaster() {
 
   if (state.matchOver) return viewCeremony();
 
+  const buzzBg = state.currentBuzz && state.currentBuzz.team === 'B' ? '#a8661e' : '#0b2d4a';
   const buzzAlert = state.currentBuzz ? `
-    <div class="pop-in fixed inset-0 ${state.currentBuzz.team === 'B' ? 'bg-teamb-400' : 'bg-brand-400'} text-on flex flex-col items-center justify-center z-20 px-6 text-center">
-      <div class="font-display text-2xl tracking-widest mb-2">BUZZED IN</div>
-      <div class="font-display text-7xl sm:text-8xl">${escapeHtml(state.currentBuzz.playerName)}</div>
-      <div class="text-2xl mt-2">${escapeHtml(state.teams[state.currentBuzz.team].name)}</div>
+    <div class="pop-in fixed inset-0 text-on flex flex-col z-20 text-center" style="background:${buzzBg};">
+      <div class="flex-1 flex flex-col items-center justify-center gap-3 px-6">
+        <div class="eyebrow text-2xl tracking-[0.3em]" style="color:rgba(255,255,255,.8);">BUZZED IN</div>
+        <div class="h-mixed text-7xl sm:text-8xl lg:text-[10.5rem] leading-none">${escapeHtml(state.currentBuzz.playerName)}</div>
+        <div class="text-2xl sm:text-[2rem] font-semibold mt-1">${escapeHtml(state.teams[state.currentBuzz.team].name)}</div>
+      </div>
+      ${shapeBand(3, true, buzzBg)}
     </div>` : '';
 
+  const nomTeam = state.bonus.active ? (state.bonus.team === 'B' ? 'team-b' : 'team-a') : '';
   const nomAlert = (state.bonus.active && state.bonus.nominatedName) ? `
-    <div class="bg-teamb-500/20 border border-teamb-400/50 text-teamb-200 rounded-2xl p-4 text-center font-display text-2xl tracking-wide speak-pulse">📢 ACCEPT ANSWER FROM: ${escapeHtml(state.bonus.nominatedName)}</div>` : '';
+    <div class="${nomTeam} rounded-[18px] p-4 flex items-center justify-center gap-3.5 text-center font-display text-2xl sm:text-[1.875rem] tracking-wide speak-pulse" style="background:var(--tc-soft);border:2px solid var(--tc);color:var(--tc);">
+      <span class="text-[1.1em]">${ICONS.mic}</span> ACCEPT ANSWER FROM: ${escapeHtml(state.bonus.nominatedName)}</div>` : '';
 
   // Real-Time Live Alerts — Quiz Master sees the same giant red text cue as
   // Admin (telling them to run the Picture/Audio round on external slides),
@@ -2192,39 +2271,39 @@ function viewQuizMaster() {
   // or acknowledge a cue (see viewAdmin/wireAdmin). No media is ever pushed
   // anywhere — this is a text-only prompt.
   const mediaAlertBanner = state.mediaAlert ? `
-    <div class="bg-bad-600 border border-bad-400 rounded-2xl p-4 text-center font-display text-2xl sm:text-3xl tracking-wide alert-flash">🚨 MEDIA CUE: ASK PICTURE/AUDIO ROUND ON EXTERNAL SLIDES NOW!</div>` : '';
+    <div class="bg-bad-500 text-on rounded-2xl p-4 flex items-center justify-center gap-3 text-center font-display text-2xl sm:text-3xl tracking-wide alert-flash">${ICONS.alert} MEDIA CUE: ASK PICTURE/AUDIO ROUND ON EXTERNAL SLIDES NOW!</div>` : '';
+
+  const scoreCard = (tk) => `
+      <div class="${tk === 'A' ? 'team-a' : 'team-b'} ui-card px-6 py-5 flex flex-col items-center text-center" style="border-top:10px solid var(--tc);">
+        <div class="text-base-300 text-lg sm:text-xl truncate max-w-full">${escapeHtml(state.teams[tk].name)}</div>
+        <div class="font-display text-[clamp(3rem,min(13vh,9vw),6.875rem)] leading-none tabular-nums">${state.teams[tk].score}</div>
+      </div>`;
 
   return `
-  <div class="min-h-screen bg-base-950 p-6 flex flex-col gap-6 relative">
+  <div class="qm-shell min-h-screen bg-base-950 px-6 py-6 sm:px-12 sm:py-8 flex flex-col gap-5 sm:gap-6 relative">
     ${buzzAlert}
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="font-display text-2xl tracking-widest text-base-400">QUIZ MASTER VIEW</div>
-        <div class="text-brand-300 text-xs uppercase tracking-[0.3em] mt-0.5">${escapeHtml(state.tournamentRound)}</div>
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-col items-start gap-1.5">
+        <div class="font-display text-2xl sm:text-[1.75rem] tracking-[0.12em] text-base-300">QUIZ MASTER VIEW</div>
+        <div class="chip-navy px-2.5 py-0.5 text-[12px]">${escapeHtml(state.tournamentRound)}</div>
       </div>
-      <div id="timer-display-qm" data-timer-display class="font-display text-4xl tabular-nums ${state.timer.running && state.timer.remainingSeconds <= 30 ? 'text-bad-400 alert-flash' : 'text-ink'}">${fmtTime(state.timer.remainingSeconds)}</div>
+      <div id="timer-display-qm" data-timer-display class="font-display text-4xl sm:text-[3.75rem] leading-none tabular-nums ${state.timer.running && state.timer.remainingSeconds <= 30 ? 'text-bad-400 alert-flash' : 'text-ink'} ${state.suddenDeath ? 'timer-sd' : ''}">${fmtTime(state.timer.remainingSeconds)}</div>
     </div>
 
     ${mediaAlertBanner}
 
-    <div class="grid grid-cols-2 gap-6">
-      <div class="bg-base-900 rounded-2xl p-6 text-center">
-        <div class="text-base-400 text-sm truncate">${escapeHtml(state.teams.A.name)}</div>
-        <div class="font-display text-6xl tabular-nums">${state.teams.A.score}</div>
-      </div>
-      <div class="bg-base-900 rounded-2xl p-6 text-center">
-        <div class="text-base-400 text-sm truncate">${escapeHtml(state.teams.B.name)}</div>
-        <div class="font-display text-6xl tabular-nums">${state.teams.B.score}</div>
-      </div>
+    <div class="grid grid-cols-2 gap-4 sm:gap-6">
+      ${scoreCard('A')}
+      ${scoreCard('B')}
     </div>
 
     ${nomAlert}
-    ${state.suddenDeath ? `<div class="text-center py-3 rounded-xl bg-bad-600/20 border border-bad-500/50 text-bad-300 font-display text-xl tracking-widest alert-flash">🚨 SUDDEN DEATH: NEXT CORRECT ANSWER WINS!</div>` : ''}
+    ${state.suddenDeath ? `<div class="sd-banner font-display text-xl sm:text-2xl tracking-[0.06em] alert-flash">${ICONS.alert} SUDDEN DEATH: NEXT CORRECT ANSWER WINS!</div>` : ''}
 
-    <div class="mt-auto bg-base-900 border border-base-800 rounded-2xl p-4 text-center">
-      <div class="text-base-400 text-xs uppercase tracking-wider mb-1">Current Question Number</div>
-      <div class="font-display text-5xl tabular-nums">${state.questionNumber}</div>
-      ${state.bonus.active ? `<div class="text-teamb-300 text-sm mt-1">Bonus ${Math.min(state.bonus.count + 1, 3)} of 3</div>` : ''}
+    <div class="mt-auto ui-card px-4 py-4 flex flex-col items-center text-center">
+      <div class="lab mb-0.5">Current Question Number</div>
+      <div class="font-display text-[clamp(2.5rem,8vh,3.75rem)] leading-none tabular-nums">${state.questionNumber}</div>
+      ${state.bonus.active ? `<div class="text-teamb-400 font-bold text-sm sm:text-base mt-1">Bonus ${Math.min(state.bonus.count + 1, 3)} of 3</div>` : ''}
     </div>
   </div>`;
 }
@@ -2233,38 +2312,58 @@ function viewQuizMaster() {
 
 function viewPlayer() {
   if (clientLinkStatus !== 'connected' || !state) {
-    return `<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center">
-      <p class="font-display text-3xl soft-pulse">${clientLinkStatus === 'reconnecting' ? 'Reconnecting…' : 'Connecting to Room ' + myRoomId + '…'}</p>
+    return `<div class="min-h-screen flex flex-col bg-base-950">
+      <div class="flex-1 flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <img src="brand/crest.png" alt="" class="crest" style="width:100px;height:100px;margin:0;">
+        <p class="font-display text-2xl sm:text-3xl soft-pulse">${clientLinkStatus === 'reconnecting' ? 'Reconnecting…' : 'Connecting to Room ' + myRoomId + '…'}</p>
+        <div class="flex gap-2"><span class="w-2.5 h-2.5 rounded-full bg-ink"></span><span class="w-2.5 h-2.5 rounded-full bg-ink/50"></span><span class="w-2.5 h-2.5 rounded-full bg-ink/25"></span></div>
+      </div>
+      ${shapeBand(12)}
     </div>`;
   }
 
   if (state.matchOver) {
     const winnerTeam = state.teams[state.winner];
-    return `<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center bg-base-950">
-      <div class="font-display text-3xl">🏆 ${escapeHtml(winnerTeam.name)} wins!</div>
-      <div class="text-base-400">${state.teams.A.score} – ${state.teams.B.score}</div>
+    return `<div class="min-h-screen flex flex-col bg-[#0b2d4a] text-on">
+      <div class="flex-1 flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <div class="text-6xl text-[#e0b544]">${ICONS.trophy}</div>
+        <div class="font-display text-3xl">${escapeHtml(winnerTeam.name)} wins!</div>
+        <div class="text-lg tabular-nums" style="color:#c9d3dd;">${state.teams.A.score} – ${state.teams.B.score}</div>
+      </div>
+      ${shapeBand(5, true)}
     </div>`;
   }
 
   if (!myPlayer) {
     const teamOptA = state.teams.A.players.map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+    const selCls = 'mt-1.5 w-full bg-card border-[1.5px] border-base-700 rounded-[11px] px-3 py-3 focus:outline-none focus:border-ink focus:ring-4 focus:ring-ink/10';
     return `
-    <div class="min-h-screen flex flex-col items-center justify-center px-6 fade-in">
-      <div class="w-full max-w-sm bg-base-900 border border-base-800 rounded-2xl p-6">
-        <h1 class="font-display text-3xl text-center mb-1">Join the Game</h1>
-        <p class="text-base-500 text-sm text-center mb-5">Room ${state.roomId}</p>
-        <label class="text-xs uppercase tracking-wider text-base-400">Your team</label>
-        <select id="sel-team" class="mt-1 w-full bg-base-950 border border-base-700 rounded-lg px-3 py-3 focus:outline-none focus:border-brand-400">
-          <option value="A">${escapeHtml(state.teams.A.name)}</option>
-          <option value="B">${escapeHtml(state.teams.B.name)}</option>
-        </select>
-        <label class="text-xs uppercase tracking-wider text-base-400 mt-4 block">Your name</label>
-        <select id="sel-name" class="mt-1 w-full bg-base-950 border border-base-700 rounded-lg px-3 py-3 focus:outline-none focus:border-brand-400">
-          <option value="" disabled selected>Select your name…</option>
-          <span data-optgroup-a>${teamOptA}</span>
-        </select>
-        <p class="text-base-600 text-xs mt-2">Not on the list? Ask the Controller to add you to the roster first.</p>
-        <button id="btn-join" class="mt-5 w-full bg-brand-400 text-on font-bold rounded-xl py-3 btn-press">Join Team</button>
+    <div class="min-h-screen flex flex-col bg-base-950">
+      ${shapeBand(1)}
+      <div class="flex-1 flex flex-col items-center justify-center px-6 py-6 fade-in">
+        <div class="w-full max-w-sm flex flex-col gap-4">
+          <div class="flex flex-col items-center gap-1.5 text-center">
+            <img src="brand/crest.png" alt="" class="crest" style="width:96px;height:96px;margin:0;">
+            <h1 class="font-display text-[1.75rem] leading-tight">Join the Game</h1>
+            <p class="text-base-400 text-sm">Room ${state.roomId}</p>
+          </div>
+          <div>
+            <label class="lab">Your team</label>
+            <select id="sel-team" class="${selCls}">
+              <option value="A">${escapeHtml(state.teams.A.name)}</option>
+              <option value="B">${escapeHtml(state.teams.B.name)}</option>
+            </select>
+          </div>
+          <div>
+            <label class="lab">Your name</label>
+            <select id="sel-name" class="${selCls}">
+              <option value="" disabled selected>Select your name…</option>
+              <span data-optgroup-a>${teamOptA}</span>
+            </select>
+            <p class="text-base-400 text-[13px] mt-1.5">Not on the list? Ask the Controller to add you to the roster first.</p>
+          </div>
+          <button id="btn-join" class="w-full bg-brand-400 text-on font-bold text-[17px] rounded-[14px] py-4 btn-press">Join Team</button>
+        </div>
       </div>
     </div>`;
   }
@@ -2281,21 +2380,21 @@ function viewPlayer() {
   const iBuzzedFirst = state.currentBuzz && state.currentBuzz.playerId === myPlayer.playerId;
 
   return `
-  <div class="min-h-screen flex flex-col bg-base-950">
-    <div class="p-4 flex items-center justify-between text-sm">
-      <div>
-        <div class="text-base-500 text-xs">${escapeHtml(team.name)}</div>
-        <div class="font-bold">${escapeHtml(myPlayer.playerName)}</div>
+  <div class="min-h-screen flex flex-col bg-base-950 ${myPlayer.team === 'B' ? 'team-b' : 'team-a'}">
+    <div class="player-head px-5 py-3.5 flex items-center justify-between gap-3 text-sm">
+      <div class="min-w-0">
+        <div class="text-base-400 text-xs truncate">${escapeHtml(team.name)}</div>
+        <div class="font-bold text-[17px] truncate">${escapeHtml(myPlayer.playerName)}</div>
       </div>
-      <div class="px-3 py-1 rounded-full text-xs font-semibold ${myPlayer.isCaptain ? 'bg-brand-400 text-on' : 'bg-base-800 text-base-300'}">${myPlayer.isCaptain ? '👑 Team Captain' : 'Team Member'}</div>
+      <div class="px-3 py-1.5 text-xs ${myPlayer.isCaptain ? 'chip-navy' : 'chip-sand'}">${myPlayer.isCaptain ? ICONS.crown + ' Team Captain' : 'Team Member'}</div>
     </div>
-    ${state.suddenDeath ? '<div class="mx-4 mb-2 text-center py-2 rounded-lg bg-bad-600/20 border border-bad-500/50 text-bad-300 text-xs font-bold uppercase tracking-wider alert-flash">🚨 Sudden Death — next correct answer wins!</div>' : ''}
-    <button id="buzz-btn" ${disabled ? 'disabled' : ''} class="buzzer-btn flex-1 m-4 rounded-3xl flex flex-col items-center justify-center gap-2 transition-colors
-      ${iBuzzedFirst ? 'bg-[#e0b544] text-ink' : disabled ? 'bg-base-800 text-base-500' : 'bg-brand-400 active:bg-brand-300 text-on'}">
-      <span class="font-display text-6xl sm:text-7xl">${iBuzzedFirst ? 'GOT IT!' : disabled ? 'LOCKED' : 'BUZZ'}</span>
-      <span class="text-sm sm:text-base opacity-80 px-6 text-center">${escapeHtml(reason)}</span>
+    ${state.suddenDeath ? `<div class="mx-5 mt-3.5 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-bad-500 text-on text-xs font-extrabold uppercase tracking-wider alert-flash">${ICONS.alert} Sudden Death — next correct answer wins!</div>` : ''}
+    <button id="buzz-btn" ${disabled ? 'disabled' : ''} class="buzzer-btn flex-1 m-5 rounded-[2rem] flex flex-col items-center justify-center gap-2 transition-colors
+      ${iBuzzedFirst ? 'bg-[#e0b544] text-ink' : disabled ? 'bg-base-800 text-[#7b8794]' : 'bg-brand-400 active:bg-brand-300 text-on'}" ${!iBuzzedFirst && !disabled ? 'style="box-shadow:inset 0 -10px 0 rgba(0,0,0,.25)"' : ''}>
+      <span class="font-display text-6xl sm:text-7xl tracking-[0.04em]">${iBuzzedFirst ? 'GOT IT!' : disabled ? 'LOCKED' : 'BUZZ'}</span>
+      <span class="text-[15px] opacity-85 px-6 text-center">${escapeHtml(reason)}</span>
     </button>
-    <div class="px-4 pb-4 text-center text-base-600 text-xs">Score — ${escapeHtml(state.teams.A.name)} ${state.teams.A.score} : ${state.teams.B.score} ${escapeHtml(state.teams.B.name)}</div>
+    <div class="px-5 pb-6 text-center text-base-400 text-[12.5px]">Score — ${escapeHtml(state.teams.A.name)} ${state.teams.A.score} : ${state.teams.B.score} ${escapeHtml(state.teams.B.name)}</div>
   </div>`;
 }
 
